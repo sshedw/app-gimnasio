@@ -1,0 +1,22 @@
+import express from 'express';
+import morgan from 'morgan';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
+
+import authRoutes from './routes/auth.routes.js';
+import userRoutes from './routes/user.routes.js';
+import routineRoutes from './routes/routine.routes.js';
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+app.use(cookieParser());
+app.set('port', process.env.PORT);
+app.use(morgan('dev'));
+
+app.use('/api/auth', authRoutes);
+app.use('/api/user', userRoutes);
+app.use('/api/routine', routineRoutes);
+
+
+export default app;
