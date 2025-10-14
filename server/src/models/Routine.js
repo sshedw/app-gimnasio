@@ -7,10 +7,22 @@ const exerciseSchema = new mongoose.Schema({
     weights: [{type: Number}] 
 });
 
+const activeRestActivitySchema = new mongoose.Schema({
+    name: { type: String, required: true },
+    duration : { type: Number, required: true },
+    intensity: { type: String, enum: ['baja', 'media'], default: 'baja'}
+});
+
 const daySchema = new mongoose.Schema({
     dayName: { type: String, required: true },
-    muscleGroups: { type: String, required: true },
-    exercises: [exerciseSchema]
+    type: {
+        type: String,
+        enum: ['training', 'rest', 'active_rest'],
+        default: 'training'
+    },
+    muscleGroups: { type: String },
+    exercises: [exerciseSchema],
+    activities: [activeRestActivitySchema]
 });
 
 const routineSchema = new mongoose.Schema({
@@ -18,9 +30,7 @@ const routineSchema = new mongoose.Schema({
     name: { type: String, required: true },
     days: [daySchema],
     progresiveOverload: {
-        enabled: {
-            type: Boolean, default: false
-        },
+        enabled: { type: Boolean, default: false },
         increaseEveryWeeks: { type: Number, default: 4},
         percentageIncrease: { type: Number, default: 2.5}
     },
