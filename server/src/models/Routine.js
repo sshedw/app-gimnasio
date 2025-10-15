@@ -40,6 +40,8 @@ const routineSchema = new mongoose.Schema({
     timestamps: true
 });
 
+routineSchema.index({user: 1});
+
 const Routine = mongoose.model('Routine', routineSchema);
 
 export default Routine;

@@ -7,6 +7,7 @@ import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
 import routineRoutes from './routes/routine.routes.js';
 import progressRoutes from './routes/progress.routes.js';
+import analyticsRouters from './routes/analytics.routes.js';
 
 const app = express();
 app.use(cors());
@@ -18,6 +19,9 @@ app.use(morgan('dev'));
 app.use('/api/auth', authRoutes);
 app.use('/api/user', userRoutes);
 app.use('/api/routine', routineRoutes);
+app.use('/api/progress', progressRoutes);
+app.use('/analytics', analyticsRouters);
+
 
 
 export default app;
