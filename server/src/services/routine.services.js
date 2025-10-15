@@ -11,14 +11,14 @@ class RoutineService {
         } 
 
         //Validar que al menos la rutina debe tener un dia
-        if(!Array.isArray(data.days) || data.days.lenght === 0) {
+        if(!Array.isArray(data.days) || data.days.length === 0) {
             throw new Error('La rutina debe incluir al menos un dia.')
         }
 
         //Validar la estrutura de cada dia
         for(const day of data.days) {
             //Valifar nombre del dia
-            if(!day.dayName || typeof day.dayName !== 'string' || day.dayname.trim() === '') {
+            if(!day.dayName || typeof day.dayName !== 'string' || day.dayName.trim() === '') {
                 throw new Error('Cada dia debe tener un nombre válido (por ejemplo: Lunes)');
             }
 
@@ -30,7 +30,7 @@ class RoutineService {
 
             //Caso 1 Dia de descanso
             if(day.type === 'rest') {
-                if(day.muscleGroups || (Array.isArray(day.exercises) && day.exercises.lenght > 0)) {
+                if(day.muscleGroups || (Array.isArray(day.exercises) && day.exercises.length > 0)) {
                  throw new Error(`El dia ${day.dayNmae} está marcado como dia de descanso completo.`);   
                 }
             }
@@ -52,7 +52,7 @@ class RoutineService {
 
             //Caso 3 Dia de entrenamiento
             if(day.type === 'training') {
-                if(!day.muscleGroup || typeof day.muscleGroup !=='string' || day.muscleGroup.trim() === ''){
+                if(!day.muscleGroups || typeof day.muscleGroups !=='string' || day.muscleGroups.trim() === ''){
                 throw new Error(`El día ${day.dayName} debe incluir un grupo muscular si es de entrenamiento.`);
             }
 
@@ -63,7 +63,7 @@ class RoutineService {
 
             //Validacion de cada ejercicio y su estructura
             for(const ex of day.exercises) {
-                if(!ex.name || typeof ex.name !== 'string'|| ex.trim() === '') {
+                if(!ex.name || typeof ex.name !== 'string'|| ex.name.trim() === '') {
                     throw new Error(`Cada ejercicio debe tener un nombre válido.`)
                 }
 
@@ -103,18 +103,18 @@ class RoutineService {
 
     //Metodo para obtener todas las rutinas del usuario
     async getUserRoutines(userId) {
-        if(!mongoose.Types.ObjectId.isInvalid(userId)){
+        if(!mongoose.Types.ObjectId.isValid(userId)){
             throw new Error('ID de usuario invalido.');   
         }
-        const routines = Routine.find({user: userId});
-        if(!routines || routines.lenght === 0) {
+        const routines = await Routine.find({user: userId});
+        if(!routines || routines.length === 0) {
             return [];
         }
         return routines;
     }
 
     //Metodo para obtener una rutina especifica
-    async getRoutine(routineId, userId) {
+    async getRoutineById(routineId, userId) {
         if(!mongoose.Types.ObjectId.isValid(routineId)){
             throw new Error('Id de rutina inexistente.')
         }
@@ -132,8 +132,6 @@ class RoutineService {
 
     //Metodo para actualizar una rutina completa
     async updateRoutine(routineId, userId, data) {
-            const mongoose = require('mongoose');
-
             // 1️⃣ Validar IDs
             if (!mongoose.Types.ObjectId.isValid(routineId)) throw new Error('ID de rutina inválido.');
             if (!mongoose.Types.ObjectId.isValid(userId)) throw new Error('ID de usuario inválido.');

@@ -43,7 +43,7 @@ class AuthController {
                 maxAge: 60 * 60 * 1000
             });
 
-            res.status(200),json({
+            res.status(200).json({
                 message:'Usuario ingresado con exito.',
                 token
             })

@@ -6,6 +6,7 @@ import cookieParser from 'cookie-parser';
 import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
 import routineRoutes from './routes/routine.routes.js';
+import progressRoutes from './routes/progress.routes.js';
 
 const app = express();
 app.use(cors());

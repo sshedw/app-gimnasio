@@ -22,7 +22,7 @@ class RoutineController {
         try {
             const routines = await RoutineService.getUserRoutines(req.user._id);
             res.status(200).json({
-                message: error.message
+                routines
             });
         } catch (error) {
             res.status(400).json({

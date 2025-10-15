@@ -44,7 +44,7 @@ class AuthService {
         }
 
         //Comprobar que el usuario existe
-        const user = await User.findOne({email});
+        const user = await User.findOne({email}).select('+password');
         if(!user) throw new Error('Usuario no encontrado.');
         
         //Comprobar que la contraseña es correcta 
