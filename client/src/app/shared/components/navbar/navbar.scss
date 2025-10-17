@@ -1,0 +1,111 @@
+.navbar {
+  background: transparent;
+  display: flex;
+  justify-content: center;
+  padding: 10px;
+  width: 100%;
+}
+
+.input {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  padding: 8px 12px;
+  background-color: transparent;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* móvil */
+@media screen and (max-width: 768px) {
+  .input {
+    column-gap: 20px;
+    row-gap: 40px;
+    justify-content: center;
+    align-items: center;
+    justify-items: center;
+  }
+  .input > * {
+    width: auto;
+    text-align: center;
+  }
+}
+
+.value {
+  position: relative;
+  background-color: transparent;
+  border: none;
+  padding: 10px 14px;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  border-radius: 4px;
+  box-sizing: border-box;
+  min-width: 0;
+  transition: background-color .2s ease;
+}
+
+.icon {
+  width: 15px;
+  height: auto;
+  flex: 0 0 15px;
+}
+
+/* hover/focus */
+.value:not(:active):hover,
+.value:focus {
+  background-color: #21262c;
+}
+.value:focus,
+.value:active {
+  background-color: #1a1f24;
+  outline: none;
+}
+
+/* barrita blanca inferior */
+.value::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: -6px;
+  width: calc(100% - 10px);
+  height: 3px;
+  background-color: #ffffff57;
+  box-shadow: 0 0 10px 1px rgba(255,255,255,.2);
+  border-radius: 3px;
+  opacity: 0;
+  transition: opacity 180ms ease;
+  pointer-events: none;
+}
+.value:focus::before,
+.value:active::before,
+.value:hover::before {
+  opacity: 1;
+}
+
+/* tooltip */
+.tooltip {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  visibility: hidden;
+  padding: 10px;
+  border-radius: 4px;
+  transition: opacity .3s, visibility .3s, top .3s;
+  z-index: 1;
+}
+.tooltip-container:hover .tooltip {
+  top: 120%;
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, -5px);
+}
