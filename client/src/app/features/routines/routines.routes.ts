@@ -1,9 +1,13 @@
 import { Routes } from "@angular/router";
 
 import { Routines } from "./pages/routines/routines";
+import { Routine } from "./pages/routine/routine"
 
 export const routinesRoutes: Routes = [
     {
-        path: 'routines', component: Routines
+        path: '', component: Routines
+    },
+    {
+        path: 'gestion', component: Routine
     }
 ];

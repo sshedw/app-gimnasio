@@ -1,1 +1,106 @@
-<p>profile works!</p>
+<div class="profile-container">
+  <!-- PERFIL IZQUIERDA -->
+  <div class="profile-card glass-card">
+    <div class="avatar-section">
+      <img
+        src="https://cdn-icons-png.flaticon.com/512/847/847969.png"
+        alt="avatar"
+        class="avatar"
+      />
+      <h2 class="username">John Doe</h2>
+      <p class="fullname">Jonathan D. Lorem</p>
+      <p class="role">USER</p>
+      <p class="timestamp">Miembro desde: 12/03/2023 - 08:42</p>
+      <p class="timestamp">Hora actual: 21:37</p>
+    </div>
+
+    <div class="info-section">
+      <div class="info-item">
+        <span class="label">Correo:</span>
+        <span class="value">john.doe@email.com</span>
+      </div>
+      <div class="info-item">
+        <span class="label">Altura:</span>
+        <span class="value">178 cm</span>
+      </div>
+      <div class="info-item">
+        <span class="label">Peso:</span>
+        <span class="value">72 kg</span>
+      </div>
+      <div class="info-item">
+        <span class="label">Rol:</span>
+        <span class="value">user</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-edit">Editar perfil</button>
+      <button class="btn-logout">Cerrar sesión</button>
+    </div>
+  </div>
+
+  <!-- ESTADÍSTICAS DERECHA -->
+  <div class="stats-panel glass-card">
+    <!-- Botón 1 -->
+    <button class="toggle-btn" (click)="toggleSection('summary')">
+      <i class="fa-solid fa-chart-line"></i>
+      Resumen de Actividad
+    </button>
+
+    <div class="toggle-content" [class.active]="openSection === 'summary'">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <i class="fa-solid fa-dumbbell icon"></i>
+          <div class="stat-info">
+            <h3>Rutinas activas</h3>
+            <p>3 rutinas</p>
+          </div>
+        </div>
+        <div class="stat-box">
+          <i class="fa-solid fa-repeat icon"></i>
+          <div class="stat-info">
+            <h3>Ejercicios registrados</h3>
+            <p>56 ejercicios</p>
+          </div>
+        </div>
+        <div class="stat-box">
+          <i class="fa-solid fa-bolt icon"></i>
+          <div class="stat-info">
+            <h3>Progresos guardados</h3>
+            <p>24 sesiones</p>
+          </div>
+        </div>
+        <div class="stat-box">
+          <i class="fa-solid fa-chart-line icon"></i>
+          <div class="stat-info">
+            <h3>Progresión</h3>
+            <p>+2.5% / 4 semanas</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Botón 2 -->
+    <button class="toggle-btn" (click)="toggleSection('routines')">
+      <i class="fa-solid fa-clock-rotate-left"></i>
+      Últimas Rutinas
+    </button>
+
+    <div class="toggle-content" [class.active]="openSection === 'routines'">
+      <div class="routine-list">
+        <div class="routine-item">
+          <h4>Push Pull Legs</h4>
+          <p>Actualizada: 12/10/2025</p>
+        </div>
+        <div class="routine-item">
+          <h4>Full Body Volumen</h4>
+          <p>Actualizada: 25/09/2025</p>
+        </div>
+        <div class="routine-item">
+          <h4>Descanso Activo</h4>
+          <p>Actualizada: 03/09/2025</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

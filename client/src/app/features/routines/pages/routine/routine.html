@@ -1,0 +1,146 @@
+<div class="routine-manage-container">
+  <h1 class="title">
+    <i class="fa-solid fa-sliders"></i> Gestión de Rutina
+  </h1>
+
+  <div class="routine-summary glass-card">
+    <h2>Rutina: Push-Pull-Legs Avanzada</h2>
+    <p>Creada: 10 Sept 2025 · Última actualización: 02 Oct 2025</p>
+    <p><i class="fa-solid fa-dumbbell"></i> Días totales: 6</p>
+  </div>
+
+  <div class="days-grid">
+    <!-- Día 1 -->
+    <div class="day-card glass-card">
+      <div class="day-header">
+        <h3>Lunes - Pecho / Tríceps</h3>
+        <div class="day-actions">
+          <button class="btn-add">
+            <i class="fa-solid fa-plus"></i> Ejercicio
+          </button>
+          <button class="btn-duplicate">
+            <i class="fa-solid fa-copy"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="day-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Ejercicio</th>
+              <th>Series</th>
+              <th>Reps</th>
+              <th>Peso (kg)</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Press de Banca</td>
+              <td>4</td>
+              <td>10</td>
+              <td>60</td>
+              <td class="actions">
+                <button class="btn-edit" (click)="openModal()">
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+                <button class="btn-delete">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </td>
+            </tr>
+
+            <tr>
+              <td>Fondos en Paralelas</td>
+              <td>3</td>
+              <td>12</td>
+              <td>20</td>
+              <td class="actions">
+                <button class="btn-edit" (click)="openModal()">
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+                <button class="btn-delete">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="activities">
+        <h4>Actividad Adicional</h4>
+        <div class="activity-row">
+          <p>Cardio moderado - 25 min</p>
+          <button class="btn-edit-activity">
+            <i class="fa-solid fa-pen"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-actions">
+    <button class="btn-add-day">
+      <i class="fa-solid fa-calendar-plus"></i> Agregar Día
+    </button>
+    <button class="btn-save">
+      <i class="fa-solid fa-floppy-disk"></i> Guardar Rutina
+    </button>
+  </div>
+
+  <!-- 🔹 Modal Splash -->
+  <div class="splash-overlay" *ngIf="showModal">
+    <div class="splash glass-card">
+      <div class="splash-header">
+        <h3><i class="fa-solid fa-dumbbell"></i> Press de Banca</h3>
+        <button class="btn-close" (click)="closeModal()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="splash-body">
+        <table>
+          <thead>
+            <tr>
+              <th>Serie</th>
+              <th>Reps</th>
+              <th>Peso (kg)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td><input type="number" placeholder="10" /></td>
+              <td><input type="number" placeholder="60" /></td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td><input type="number" placeholder="10" /></td>
+              <td><input type="number" placeholder="60" /></td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td><input type="number" placeholder="8" /></td>
+              <td><input type="number" placeholder="65" /></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <button class="btn-add-series">
+          <i class="fa-solid fa-plus"></i> Agregar Serie
+        </button>
+      </div>
+
+      <div class="splash-footer">
+        <button class="btn-cancel" (click)="closeModal()">
+          <i class="fa-solid fa-xmark"></i> Cancelar
+        </button>
+        <button class="btn-confirm" (click)="closeModal()">
+          <i class="fa-solid fa-check"></i> Guardar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

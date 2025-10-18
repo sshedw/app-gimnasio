@@ -3,6 +3,6 @@ import { Progress } from './pages/progress/progress';
 
 export const progressRoutes: Routes = [
     {
-        path:'progress', component: Progress
+        path:'', component: Progress
     }
 ]
