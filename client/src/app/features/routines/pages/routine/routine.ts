@@ -2,24 +2,33 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
-  selector: 'app-routines',
+  selector: 'app-routine',
+  standalone: true,
   imports: [CommonModule],
   templateUrl: './routine.html',
-  styleUrl: './routine.scss'
+  styleUrls: ['./routine.scss']
 })
 export class Routine {
+  showEditModal: boolean = false;
+  showAddModal: boolean = false;
 
-     
-  showModal: boolean = false; // Controla la visibilidad del modal
-
-  openModal() {
-    this.showModal = true;
-    document.body.style.overflow = 'hidden'; // Bloquea scroll del fondo
+  openEditModal(): void {
+    this.showEditModal = true;
+    document.body.style.overflow = 'hidden';
   }
 
-  closeModal() {
-    this.showModal = false;
-    document.body.style.overflow = 'auto'; // Restaura scroll
+  closeEditModal(): void {
+    this.showEditModal = false;
+    document.body.style.overflow = 'auto';
   }
 
+  openAddModal(): void {
+    this.showAddModal = true;
+    document.body.style.overflow = 'hidden';
+  }
+
+  closeAddModal(): void {
+    this.showAddModal = false;
+    document.body.style.overflow = 'auto';
+  }
 }

@@ -3,251 +3,184 @@ import Routine from '../models/Routine.js';
 
 class RoutineService {
 
-    //Metodo para crear nueva rutina
-    async createRoutine(userId, data) {
-        //Validar el nombre de la rutina
-        if(!data.name || typeof data.name !=='string' || data.name.trim() == '') {
-            throw new Error('El nombre de la rutina es obligatorio y debe ser un texto válido.');
-        } 
-
-        //Validar que al menos la rutina debe tener un dia
-        if(!Array.isArray(data.days) || data.days.length === 0) {
-            throw new Error('La rutina debe incluir al menos un dia.')
-        }
-
-        //Validar la estrutura de cada dia
-        for(const day of data.days) {
-            //Valifar nombre del dia
-            if(!day.dayName || typeof day.dayName !== 'string' || day.dayName.trim() === '') {
-                throw new Error('Cada dia debe tener un nombre válido (por ejemplo: Lunes)');
-            }
-
-            //Validar tipo de dia
-            const validTypes = ['training', 'rest', 'active_rest'];
-            if(!day.type || !validTypes.includes(day.type)) {
-                throw new Error('Elige el tipo de dia. Entreno, Descanso completo, Descanso activo.')
-            }
-
-            //Caso 1 Dia de descanso
-            if(day.type === 'rest') {
-                if(day.muscleGroups || (Array.isArray(day.exercises) && day.exercises.length > 0)) {
-                 throw new Error(`El dia ${day.dayNmae} está marcado como dia de descanso completo.`);   
-                }
-            }
-
-            //Caso 2 Dia de descanso activo
-            if (day.type === 'active_rest') {
-            if (!Array.isArray(day.activities) || day.activities.length === 0) {
-                throw new Error(`El día ${day.dayName} es descanso activo y debe incluir al menos una actividad.`);
-            }
-            for (const act of day.activities) {
-                if (!act.name || typeof act.name !== 'string' || act.name.trim() === '') {
-                    throw new Error(`Cada actividad del día ${day.dayName} debe tener un nombre válido.`);
-                }
-                if (!act.duration || typeof act.duration !== 'number' || act.duration <= 0) {
-                    throw new Error(`Cada actividad del día ${day.dayName} debe tener una duración válida en minutos.`);
-                }
-            }
-        }
-
-            //Caso 3 Dia de entrenamiento
-            if(day.type === 'training') {
-                if(!day.muscleGroups || typeof day.muscleGroups !=='string' || day.muscleGroups.trim() === ''){
-                throw new Error(`El día ${day.dayName} debe incluir un grupo muscular si es de entrenamiento.`);
-            }
-
-            //Validacion para tener al menos un ejercicio los dias de entreno
-            if(!Array.isArray(day.exercises) || day.exercises.lenght === 0) {
-                throw new Error(`El día ${day.dayName} debe incluir al menos un ejercicio.`)
-            }
-
-            //Validacion de cada ejercicio y su estructura
-            for(const ex of day.exercises) {
-                if(!ex.name || typeof ex.name !== 'string'|| ex.name.trim() === '') {
-                    throw new Error(`Cada ejercicio debe tener un nombre válido.`)
-                }
-
-                if(!Number.isInteger(ex.series) || ex.series <= 0) {
-                    throw new Error(`El ejercicio ${ex.name} debe tener una cantidad de series mayor a 0.`);
-                }
-
-                if(!Number.isInteger(ex.repetitions) || ex.repetitions <= 0) {
-                    throw new Error(`El ejercicio ${ex.name} debe tener una cantidad de repeticiones mayor a 0.`);
-                }
-                
-                
-                if (!Array.isArray(ex.weights) || ex.weights.length !== ex.series) {
-                    throw new Error(`El ejercicio ${ex.name} debe tener un peso para cada serie (series = ${ex.series}, weights.length = ${ex.weights.length}).`);
-                }
-            }
-        } 
-            
-
-        }
-
-
-        const routine = await Routine.create({
-            user: userId,
-            name: data.name.trim(),
-            days: data.days,
-            progressiveOverload: data.progressiveOverload || {
-                enabled: true,
-                increaseEveryWeeks: 4,
-                percentageIncrease: 2.5
-            }
-        });
-        return routine;
+  // 📘 Método para crear una nueva rutina
+  async createRoutine(userId, data) {
+    // Validar nombre de la rutina
+    if (!data.name || typeof data.name !== 'string' || data.name.trim() === '') {
+      throw new Error('El nombre de la rutina es obligatorio y debe ser un texto válido.');
     }
 
-
-
-    //Metodo para obtener todas las rutinas del usuario
-    async getUserRoutines(userId) {
-        if(!mongoose.Types.ObjectId.isValid(userId)){
-            throw new Error('ID de usuario invalido.');   
-        }
-        const routines = await Routine.find({user: userId});
-        if(!routines || routines.length === 0) {
-            return [];
-        }
-        return routines;
+    // Validar que la rutina tenga al menos un día
+    if (!Array.isArray(data.days) || data.days.length === 0) {
+      throw new Error('La rutina debe incluir al menos un día.');
     }
 
-    //Metodo para obtener una rutina especifica
-    async getRoutineById(routineId, userId) {
-        if(!mongoose.Types.ObjectId.isValid(routineId)){
-            throw new Error('Id de rutina inexistente.')
+    // Validar cada día
+    for (const day of data.days) {
+      if (!day.dayName || typeof day.dayName !== 'string' || day.dayName.trim() === '') {
+        throw new Error('Cada día debe tener un nombre válido (por ejemplo: Lunes).');
+      }
+
+      const validTypes = ['training', 'rest', 'active_rest'];
+      if (!day.type || !validTypes.includes(day.type)) {
+        throw new Error(`El tipo de día debe ser uno de los siguientes: ${validTypes.join(', ')}.`);
+      }
+
+      // Caso: día de descanso completo
+      if (day.type === 'rest') {
+        if (day.muscleGroups?.length > 0 || day.activities?.length > 0) {
+          throw new Error(`El día ${day.dayName} es de descanso completo y no debe incluir grupos musculares ni actividades.`);
+        }
+      }
+
+      // Caso: día de descanso activo
+      if (day.type === 'active_rest') {
+        if (!Array.isArray(day.activities) || day.activities.length === 0) {
+          throw new Error(`El día ${day.dayName} es de descanso activo y debe incluir al menos una actividad.`);
         }
 
-        if(!mongoose.Types.ObjectId.isValid(userId)) {
-            throw new Error('ID de usuario inexistente.')
+        for (const act of day.activities) {
+          if (!act.name || typeof act.name !== 'string' || act.name.trim() === '') {
+            throw new Error(`Cada actividad en el día ${day.dayName} debe tener un nombre válido.`);
+          }
+          if (!act.duration || typeof act.duration !== 'number' || act.duration <= 0) {
+            throw new Error(`Cada actividad en el día ${day.dayName} debe tener una duración válida en minutos.`);
+          }
+        }
+      }
+
+      // Caso: día de entrenamiento
+      if (day.type === 'training') {
+        if (!Array.isArray(day.muscleGroups) || day.muscleGroups.length === 0) {
+          throw new Error(`El día ${day.dayName} debe incluir al menos un grupo muscular.`);
         }
 
-        const routine = await Routine.findOne({_id: routineId, user: userId});
-        if(!routine) {  
-            throw new Error('Rutina no encontrada.')
-        }
-        return routine;
-    }
+        for (const group of day.muscleGroups) {
+          if (!group.name || typeof group.name !== 'string' || group.name.trim() === '') {
+            throw new Error(`Cada grupo muscular en el día ${day.dayName} debe tener un nombre válido.`);
+          }
 
-    //Metodo para actualizar una rutina completa
-    async updateRoutine(routineId, userId, data) {
-            // 1️⃣ Validar IDs
-            if (!mongoose.Types.ObjectId.isValid(routineId)) throw new Error('ID de rutina inválido.');
-            if (!mongoose.Types.ObjectId.isValid(userId)) throw new Error('ID de usuario inválido.');
+          if (!Array.isArray(group.exercises) || group.exercises.length === 0) {
+            throw new Error(`El grupo muscular "${group.name}" en el día ${day.dayName} debe incluir al menos un ejercicio.`);
+          }
 
-            // 2️⃣ Buscar rutina existente
-            const routine = await Routine.findOne({ _id: routineId, user: userId });
-            if (!routine) throw new Error('Rutina no encontrada.');
-
-            // 3️⃣ Validar nombre si se actualiza
-            if (data.name && (typeof data.name !== 'string' || data.name.trim() === '')) {
-                throw new Error('El nombre de la rutina debe ser un texto válido.');
+          for (const ex of group.exercises) {
+            if (!ex.name || typeof ex.name !== 'string' || ex.name.trim() === '') {
+              throw new Error(`Cada ejercicio en el grupo "${group.name}" debe tener un nombre válido.`);
             }
 
-            // 4️⃣ Validar y merge de días si se envían
-            if (data.days) {
-                if (!Array.isArray(data.days) || data.days.length === 0) {
-                    throw new Error('La rutina debe incluir al menos un día.');
-                }
-
-                // Crear un mapa de días por dayName para merge
-                const dayMap = {};
-                routine.days.forEach(day => { dayMap[day.dayName] = day; });
-
-                const mergedDays = [];
-
-                for (const day of data.days) {
-                    if (!day.dayName || typeof day.dayName !== 'string' || day.dayName.trim() === '') {
-                        throw new Error('Cada día debe tener un nombre válido (por ejemplo: Lunes).');
-                    }
-
-                    // Validar tipo
-                    const validTypes = ['training', 'rest', 'active_rest'];
-                    if (!day.type || !validTypes.includes(day.type)) {
-                        throw new Error(`El día ${day.dayName} debe tener un tipo válido: 'training', 'rest' o 'active_rest'.`);
-                    }
-
-                    // Validar contenido según tipo
-                    if (day.type === 'rest') {
-                        if (day.muscleGroups || (Array.isArray(day.exercises) && day.exercises.length > 0)) {
-                            throw new Error(`El día ${day.dayName} está marcado como descanso completo y no debe tener ejercicios ni grupos musculares.`);
-                        }
-                    }
-
-                    if (day.type === 'active_rest') {
-                        if (!Array.isArray(day.activities) || day.activities.length === 0) {
-                            throw new Error(`El día ${day.dayName} es descanso activo y debe incluir al menos una actividad.`);
-                        }
-                        for (const act of day.activities) {
-                            if (!act.name || typeof act.name !== 'string' || act.name.trim() === '') {
-                                throw new Error(`Cada actividad del día ${day.dayName} debe tener un nombre válido.`);
-                            }
-                            if (!act.duration || typeof act.duration !== 'number' || act.duration <= 0) {
-                                throw new Error(`Cada actividad del día ${day.dayName} debe tener una duración válida en minutos.`);
-                            }
-                        }
-                    }
-
-                    if (day.type === 'training') {
-                        if (!day.muscleGroups || typeof day.muscleGroups !== 'string' || day.muscleGroups.trim() === '') {
-                            throw new Error(`El día ${day.dayName} debe incluir un grupo muscular.`);
-                        }
-
-                        if (!Array.isArray(day.exercises) || day.exercises.length === 0) {
-                            throw new Error(`El día ${day.dayName} debe incluir al menos un ejercicio.`);
-                        }
-
-                        for (const ex of day.exercises) {
-                            if (!ex.name || typeof ex.name !== 'string' || ex.name.trim() === '') {
-                                throw new Error(`Cada ejercicio del día ${day.dayName} debe tener un nombre válido.`);
-                            }
-                            if (!Number.isInteger(ex.series) || ex.series <= 0) {
-                                throw new Error(`El ejercicio ${ex.name} debe tener una cantidad de series mayor a 0.`);
-                            }
-                            if (!Number.isInteger(ex.repetitions) || ex.repetitions <= 0) {
-                                throw new Error(`El ejercicio ${ex.name} debe tener una cantidad de repeticiones mayor a 0.`);
-                            }
-                            if (!Array.isArray(ex.weights) || ex.weights.length !== ex.series) {
-                                throw new Error(`El ejercicio ${ex.name} debe tener un peso para cada serie (series = ${ex.series}, weights.length = ${ex.weights.length}).`);
-                            }
-                        }
-                    }
-
-                    // Reemplaza o agrega el día
-                    dayMap[day.dayName] = day;
-                }
-
-                // Construir el array final de días
-                routine.days = Object.values(dayMap);
+            if (!Array.isArray(ex.series) || ex.series.length === 0) {
+              throw new Error(`El ejercicio "${ex.name}" en "${group.name}" debe tener al menos una serie registrada.`);
             }
 
-            // 5️⃣ Actualizar nombre y sobrecarga progresiva si se envían
-            if (data.name) routine.name = data.name.trim();
-            if (data.progressiveOverload) routine.progressiveOverload = data.progressiveOverload;
-
-            // 6️⃣ Actualizar última fecha
-            routine.lastUpdate = Date.now();
-
-            // 7️⃣ Guardar cambios
-            await routine.save();
-
-            return routine;
+            for (const s of ex.series) {
+              if (!Number.isInteger(s.number) || s.number <= 0) {
+                throw new Error(`Cada serie del ejercicio "${ex.name}" debe tener un número de serie válido.`);
+              }
+              if (!Number.isInteger(s.repetitions) || s.repetitions <= 0) {
+                throw new Error(`Cada serie del ejercicio "${ex.name}" debe tener un número de repeticiones válido.`);
+              }
+              if (s.weight !== undefined && typeof s.weight !== 'number') {
+                throw new Error(`El peso en la serie del ejercicio "${ex.name}" debe ser un número válido.`);
+              }
+            }
+          }
+        }
+      }
     }
 
+    // Crear la rutina en la base de datos
+    const routine = await Routine.create({
+      user: userId,
+      name: data.name.trim(),
+      days: data.days,
+      progressiveOverload: data.progressiveOverload || {
+        enabled: true,
+        increaseEveryWeeks: 4,
+        percentageIncrease: 2.5
+      }
+    });
 
-    //Metodo para eliminar rutina 
-    async deleteRoutine(routineId, userId) {
-        if (!mongoose.Types.ObjectId.isValid(routineId)) throw new Error('ID de rutina inválido.');
-        if (!mongoose.Types.ObjectId.isValid(userId)) throw new Error('ID de usuario inválido.');
+    return routine;
+  }
 
-        const deleted = await Routine.findOneAndDelete({
-            _id: routineId, user: userId
-        });
-        
-        if(!deleted) throw new Error('Rutina no encontrada.');
-        return true;
+  // 📗 Obtener todas las rutinas de un usuario
+  async getUserRoutines(userId) {
+    if (!mongoose.Types.ObjectId.isValid(userId)) {
+      throw new Error('El ID de usuario no es válido.');
     }
+
+    const routines = await Routine.find({ user: userId });
+    return routines.length ? routines : [];
+  }
+
+  // 📙 Obtener una rutina específica
+  async getRoutineById(routineId, userId) {
+    if (!mongoose.Types.ObjectId.isValid(routineId)) throw new Error('El ID de rutina no es válido.');
+    if (!mongoose.Types.ObjectId.isValid(userId)) throw new Error('El ID de usuario no es válido.');
+
+    const routine = await Routine.findOne({ _id: routineId, user: userId });
+    if (!routine) throw new Error('Rutina no encontrada.');
+
+    return routine;
+  }
+
+  // 📘 Actualizar una rutina completa
+  async updateRoutine(routineId, userId, data) {
+    if (!mongoose.Types.ObjectId.isValid(routineId)) throw new Error('El ID de rutina no es válido.');
+    if (!mongoose.Types.ObjectId.isValid(userId)) throw new Error('El ID de usuario no es válido.');
+
+    const routine = await Routine.findOne({ _id: routineId, user: userId });
+    if (!routine) throw new Error('Rutina no encontrada.');
+
+    // Validar nombre si se actualiza
+    if (data.name && (typeof data.name !== 'string' || data.name.trim() === '')) {
+      throw new Error('El nombre de la rutina debe ser un texto válido.');
+    }
+
+    // Validar días si se envían
+    if (data.days) {
+      if (!Array.isArray(data.days) || data.days.length === 0) {
+        throw new Error('La rutina debe incluir al menos un día.');
+      }
+
+      for (const day of data.days) {
+        if (!day.dayName || typeof day.dayName !== 'string' || day.dayName.trim() === '') {
+          throw new Error('Cada día debe tener un nombre válido.');
+        }
+
+        const validTypes = ['training', 'rest', 'active_rest'];
+        if (!day.type || !validTypes.includes(day.type)) {
+          throw new Error(`El tipo de día ${day.dayName} no es válido.`);
+        }
+
+        if (day.type === 'training' && (!Array.isArray(day.muscleGroups) || day.muscleGroups.length === 0)) {
+          throw new Error(`El día ${day.dayName} debe incluir grupos musculares.`);
+        }
+      }
+
+      routine.days = data.days;
+    }
+
+    // Actualizar nombre y sobrecarga progresiva
+    if (data.name) routine.name = data.name.trim();
+    if (data.progressiveOverload) routine.progressiveOverload = data.progressiveOverload;
+
+    routine.lastUpdate = Date.now();
+    await routine.save();
+    return routine;
+  }
+
+  // 📕 Eliminar una rutina
+  async deleteRoutine(routineId, userId) {
+    if (!mongoose.Types.ObjectId.isValid(routineId)) throw new Error('El ID de rutina no es válido.');
+    if (!mongoose.Types.ObjectId.isValid(userId)) throw new Error('El ID de usuario no es válido.');
+
+    const deleted = await Routine.findOneAndDelete({ _id: routineId, user: userId });
+    if (!deleted) throw new Error('Rutina no encontrada.');
+
+    return true;
+  }
 }
 
 export default new RoutineService();

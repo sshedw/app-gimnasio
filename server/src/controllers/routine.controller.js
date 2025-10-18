@@ -2,75 +2,132 @@ import RoutineService from '../services/routine.services.js';
 
 class RoutineController {
 
-    //Metodo para crear la rutina
-    async create(req, res) {
-        try {
-            const routine = await RoutineService.createRoutine(req.user._id, req.body);
-            res.status(200).json({
-                message: 'Rutina creada correctamente.',
-                routine
-            })
-        } catch (error) {
-            res.status(400).json({
-                message: error.message
-            })
-        }
-    }
+  // 📘 Crear una nueva rutina
+  async create(req, res) {
+    try {
+      // Verificar si existe usuario autenticado
+      if (!req.user || !req.user._id) {
+        return res.status(401).json({ message: 'Usuario no autenticado.' });
+      }
 
-    //Metodo para obtener todas las rutinas
-    async getAll(req, res) {
-        try {
-            const routines = await RoutineService.getUserRoutines(req.user._id);
-            res.status(200).json({
-                routines
-            });
-        } catch (error) {
-            res.status(400).json({
-                message: error.message
-            })
-        }
-    }
+      // Crear la rutina
+      const routine = await RoutineService.createRoutine(req.user._id, req.body);
 
-    //Metodo para obtener una rutina especifica
-    async getOne(req, res) {
-        try{
-            const routine = await RoutineService.getRoutineById(req.params.id, req.user._id);
-            res.status(200).json(routine);
-        } catch (error) {
-            res.status(400).json({
-                message: error.message
-            })
-        }
+      return res.status(201).json({
+        success: true,
+        message: 'Rutina creada correctamente.',
+        routine
+      });
+    } catch (error) {
+      return res.status(400).json({
+        success: false,
+        message: error.message || 'Error al crear la rutina.'
+      });
     }
+  }
 
-    //Metodo para actualizar una rutina especifica
-    async update(req, res) {
-        try{
-            const updated = await RoutineService.updateRoutine(req.params.id, req.user._id, req.body);
-            res.status(200).json({
-                message: 'Rutina actualizada correctamente.',
-                routine: updated
-            });
-        } catch (error) {
-            res.status(400).json({
-                message: error.message
-            })
-        }
-    }
+  // 📗 Obtener todas las rutinas del usuario
+  async getAll(req, res) {
+    try {
+      if (!req.user || !req.user._id) {
+        return res.status(401).json({ message: 'Usuario no autenticado.' });
+      }
 
-    //Metodo para eliminar una rutina especefica
-    async delete( req, res) {
-        try {
-            await RoutineService.deleteRoutine(req.params.id, req.user._id);
-            res.status(200).json({
-                message: 'Rutina eliminada correctamente.'
-            })
-        } catch (error) {
-            res.status(400).json({
-                message: error.message
-            })
-        }
+      const routines = await RoutineService.getUserRoutines(req.user._id);
+
+      return res.status(200).json({
+        success: true,
+        count: routines.length,
+        routines
+      });
+    } catch (error) {
+      return res.status(400).json({
+        success: false,
+        message: error.message || 'Error al obtener las rutinas.'
+      });
     }
+  }
+
+  // 📙 Obtener una rutina específica
+  async getOne(req, res) {
+    try {
+      if (!req.user || !req.user._id) {
+        return res.status(401).json({ message: 'Usuario no autenticado.' });
+      }
+
+      const { id } = req.params;
+      const routine = await RoutineService.getRoutineById(id, req.user._id);
+
+      if (!routine) {
+        return res.status(404).json({
+          success: false,
+          message: 'Rutina no encontrada.'
+        });
+      }
+
+      return res.status(200).json({
+        success: true,
+        routine
+      });
+    } catch (error) {
+      return res.status(400).json({
+        success: false,
+        message: error.message || 'Error al obtener la rutina.'
+      });
+    }
+  }
+
+  // 📘 Actualizar una rutina específica
+  async update(req, res) {
+    try {
+      if (!req.user || !req.user._id) {
+        return res.status(401).json({ message: 'Usuario no autenticado.' });
+      }
+
+      const { id } = req.params;
+      const updatedRoutine = await RoutineService.updateRoutine(id, req.user._id, req.body);
+
+      return res.status(200).json({
+        success: true,
+        message: 'Rutina actualizada correctamente.',
+        routine: updatedRoutine
+      });
+    } catch (error) {
+      return res.status(400).json({
+        success: false,
+        message: error.message || 'Error al actualizar la rutina.'
+      });
+    }
+  }
+
+  // 📕 Eliminar una rutina específica
+  async delete(req, res) {
+    try {
+      if (!req.user || !req.user._id) {
+        return res.status(401).json({ message: 'Usuario no autenticado.' });
+      }
+
+      const { id } = req.params;
+      const deleted = await RoutineService.deleteRoutine(id, req.user._id);
+
+      if (!deleted) {
+        return res.status(404).json({
+          success: false,
+          message: 'Rutina no encontrada.'
+        });
+      }
+
+      return res.status(200).json({
+        success: true,
+        message: 'Rutina eliminada correctamente.'
+      });
+    } catch (error) {
+      return res.status(400).json({
+        success: false,
+        message: error.message || 'Error al eliminar la rutina.'
+      });
+    }
+  }
 }
 
 export default new RoutineController();
