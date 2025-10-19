@@ -11,14 +11,6 @@ class AuthController {
             //Obtiene del servicio Auth el metodo registrar
             const {token} = await AuthService.register({name, email, password});
 
-            //Setea la cokie del token jwt
-            res.cookie('token', token, {
-                httpOnly: true,
-                secure: true,
-                sameSite: 'strict',
-                maxAge: 60 * 60 * 1000
-            });
-
             res.status(201).json({
                 message: 'Usuario registrado con exito.', 
                 token
@@ -34,14 +26,6 @@ class AuthController {
         try {
             const {email, password} = req.body;
             const {token} = await AuthService.login({email, password});
-
-            //Setea la cokie del token jwt
-            res.cookie('token', token, {
-                httpOnly: true,
-                secure: false,
-                sameSite: 'strict',
-                maxAge: 60 * 60 * 1000
-            });
 
             res.status(200).json({
                 message:'Usuario ingresado con exito.',

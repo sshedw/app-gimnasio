@@ -65,7 +65,7 @@ class AuthService {
 
     //Metodo para generar el token
     generateToken(id) {
-        return jwt.sign({ id }, this.JWT_SECRET, { expiresIn: '1h' });
+        return jwt.sign({ id }, this.JWT_SECRET, { expiresIn: '30d' });
     }
 }
 

@@ -4,8 +4,8 @@ import { verifyAuth } from '../middlewares/auth.middleware.js';
 
 const router = Router();
 
-router.get('/profile', verifyAuth, UserController.getProfile);
-router.put('/profile', verifyAuth, UserController.updateProfile);
-router.delete('/profile', verifyAuth, UserController.deleteAccount);
+router.get('/', verifyAuth, UserController.getProfile);
+router.put('/', verifyAuth, UserController.updateProfile);
+router.delete('/', verifyAuth, UserController.deleteAccount);
 
 export default router;

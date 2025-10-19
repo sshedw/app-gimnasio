@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -9,26 +9,5 @@ import { CommonModule } from '@angular/common';
   styleUrls: ['./routine.scss']
 })
 export class Routine {
-  showEditModal: boolean = false;
-  showAddModal: boolean = false;
 
-  openEditModal(): void {
-    this.showEditModal = true;
-    document.body.style.overflow = 'hidden';
-  }
-
-  closeEditModal(): void {
-    this.showEditModal = false;
-    document.body.style.overflow = 'auto';
-  }
-
-  openAddModal(): void {
-    this.showAddModal = true;
-    document.body.style.overflow = 'hidden';
-  }
-
-  closeAddModal(): void {
-    this.showAddModal = false;
-    document.body.style.overflow = 'auto';
-  }
 }

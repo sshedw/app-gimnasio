@@ -1,42 +1,53 @@
 <div class="profile-container">
   <!-- PERFIL IZQUIERDA -->
   <div class="profile-card glass-card">
-    <div class="avatar-section">
-      <img
-        src="https://cdn-icons-png.flaticon.com/512/847/847969.png"
-        alt="avatar"
-        class="avatar"
-      />
-      <h2 class="username">John Doe</h2>
-      <p class="fullname">Jonathan D. Lorem</p>
-      <p class="role">USER</p>
-      <p class="timestamp">Miembro desde: 12/03/2023 - 08:42</p>
-      <p class="timestamp">Hora actual: 21:37</p>
-    </div>
+    <ng-container *ngIf="!isLoading; else loading">
+      <div class="avatar-section" *ngIf="profile; else error">
+        <img
+          [src]="profile.avatar || 'https://cdn-icons-png.flaticon.com/512/847/847969.png'"
+          alt="avatar"
+          class="avatar"
+        />
+        <h2 class="username">{{ profile.name || 'Usuario' }}</h2>
+        <p class="fullname">{{ profile.email }}</p>
+        <p class="timestamp">
+          Miembro desde: {{ profile.createdAt | date: 'dd/MM/yyyy - HH:mm' }}
+        </p>
+        <p class="timestamp">Hora actual: {{ currentTime }}</p>
+      </div>
 
-    <div class="info-section">
-      <div class="info-item">
-        <span class="label">Correo:</span>
-        <span class="value">john.doe@email.com</span>
-      </div>
-      <div class="info-item">
-        <span class="label">Altura:</span>
-        <span class="value">178 cm</span>
-      </div>
-      <div class="info-item">
-        <span class="label">Peso:</span>
-        <span class="value">72 kg</span>
-      </div>
-      <div class="info-item">
-        <span class="label">Rol:</span>
-        <span class="value">user</span>
-      </div>
-    </div>
+      <ng-template #error>
+        <p class="error-message">{{ errorMessage }}</p>
+      </ng-template>
 
-    <div class="actions">
-      <button routerLink="/profile/edit" class="btn-edit">Editar perfil</button>
-      <button class="btn-logout">Cerrar sesión</button>
-    </div>
+      <div class="info-section" *ngIf="profile">
+        <div class="info-item">
+          <span class="label">Correo:</span>
+          <span class="value">{{ profile.email }}</span>
+        </div>
+        <div class="info-item">
+          <span class="label">Altura:</span>
+          <span class="value">{{ profile.height || '—' }} cm</span>
+        </div>
+        <div class="info-item">
+          <span class="label">Peso:</span>
+          <span class="value">{{ profile.weight || '—' }} kg</span>
+        </div>
+        
+      </div>
+
+      <div class="actions">
+        <button routerLink="/profile/edit" class="btn-edit">Editar perfil</button>
+        <button class="btn-logout" (click)="logout()">Cerrar sesión</button>
+      </div>
+    </ng-container>
+
+    <ng-template #loading>
+      <div class="loading-container">
+        <div class="spinner"></div>
+        <p>Cargando perfil...</p>
+      </div>
+    </ng-template>
   </div>
 
   <!-- ESTADÍSTICAS DERECHA -->

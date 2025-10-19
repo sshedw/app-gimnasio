@@ -17,7 +17,7 @@ app.set('port', process.env.PORT);
 app.use(morgan('dev'));
 
 app.use('/api/auth', authRoutes);
-app.use('/api/user', userRoutes);
+app.use('/api/profile', userRoutes);
 app.use('/api/routine', routineRoutes);
 app.use('/api/progress', progressRoutes);
 app.use('/analytics', analyticsRouters);
