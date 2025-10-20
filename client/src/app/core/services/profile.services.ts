@@ -31,7 +31,7 @@ export class ProfileService {
         )
     }
 
-    updatePrfoile(profile: ProfileInterface): Observable<ProfileInterface> {
+    updateProfile(profile: ProfileInterface): Observable<ProfileInterface> {
         return this.http.put<ProfileInterface>(`${this.URL_API}/`, profile)
     }
     
@@ -42,4 +42,8 @@ export class ProfileService {
     deleteProfile(): Observable<{message: string}> {
         return this.http.delete<{message: string}>(`${this.URL_API}/delete`);
     }
+
+     updatePassword(data: { currentPassword: string; newPassword: string }): Observable<{ message: string }> {
+    return this.http.put<{ message: string }>(`${this.URL_API}/update-password`, data);
+  }
 }

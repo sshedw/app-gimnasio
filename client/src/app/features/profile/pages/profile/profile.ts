@@ -39,7 +39,6 @@ export class Profile implements OnInit {
 
     this.profileService.getProfile().subscribe({
       next: (res) => {
-        console.log(res);
         this.profile = res;
         this.isLoading = false;
       },

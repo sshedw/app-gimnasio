@@ -7,7 +7,7 @@ class UserController {
             res.status(200).json({
                 user
             })
-            console.log(user)
+            
         } catch (error) {
             res.status(400).json({
                 message: error.message

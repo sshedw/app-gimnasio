@@ -6,6 +6,7 @@ export interface ProfileInterface {
     weight?: number;
     age?: number;
     avatar?: string;
+    password?: string,
     createdAt?: Date;
     updatedAt?: Date;
 }
