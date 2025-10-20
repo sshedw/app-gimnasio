@@ -1,118 +1,143 @@
 <div class="edit-profile-container">
   <div class="edit-profile-card glass-card">
-    <h2 class="title">
-      <i class="fa-solid fa-user-pen"></i> Editar Perfil
-    </h2>
+    <h2 class="title"><i class="fa-solid fa-user-pen"></i> Editar Perfil</h2>
 
-    <div class="error-message" *ngIf="errorMessage">{{ errorMessage }}</div>
-    <div class="success-message" *ngIf="successMessage">{{ successMessage }}</div>
-
-    <div class="loading-container" *ngIf="isLoading">
-      <div class="spinner"></div>
-      <p>Cargando información...</p>
+    <!-- SECCIÓN DE AVATAR -->
+    <div class="avatar-section" *ngIf="!changingPassword">
+      <img
+        [src]="profile.avatar || 'https://cdn-icons-png.flaticon.com/512/847/847969.png'"
+        alt="avatar"
+        class="avatar"
+      />
+      <button type="button" class="btn-change-photo" (click)="changeAvatar()">
+        Cambiar foto
+      </button>
     </div>
 
+    <!-- MENSAJES -->
+    <div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div>
+    <div *ngIf="successMessage" class="success-message">{{ successMessage }}</div>
+
+    <!-- LOADER -->
+    <div class="loading-container" *ngIf="isLoading">
+      <div class="spinner"></div>
+      <p>Cargando datos...</p>
+    </div>
+
+    <!-- FORMULARIO -->
     <form
-      class="form-section"
-      *ngIf="!isLoading"
+      *ngIf="!isLoading && !changingPassword"
       #formProfile="ngForm"
       (ngSubmit)="updateProfile(formProfile)"
+      class="form-section"
     >
-      <div *ngIf="!changingPassword" class="profile-fields">
+      <div class="form-group">
+        <label for="name">Nombre completo</label>
+        <input
+          type="text"
+          id="name"
+          name="name"
+          placeholder="Nombre y Apellido"
+          [(ngModel)]="profile.name"
+          (input)="clearError()"
+          required
+        />
+      </div>
 
-        <div class="form-group">
-          <label for="name">Nombre completo</label>
+      <div class="form-group">
+        <label for="email">Correo electrónico</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          placeholder="example@email.com"
+          [(ngModel)]="profile.email"
+          (input)="clearError()"
+          required
+        />
+      </div>
+
+      <div class="row-2col">
+        <div class="field">
+          <label for="height">Altura (cm)</label>
           <input
-            type="text"
-            id="name"
-            name="name"
-            [(ngModel)]="profile.name"
-            placeholder="John Doe"
-            (input)="clearError()"
-            required
+            type="number"
+            id="height"
+            name="height"
+            [(ngModel)]="profile.height"
           />
         </div>
 
-        <div class="form-group">
-          <label for="email">Correo electrónico</label>
+        <div class="field">
+          <label for="weight">Peso (kg)</label>
           <input
-            type="email"
-            id="email"
-            name="email"
-            [(ngModel)]="profile.email"
-            placeholder="john.doe@email.com"
-            (input)="clearError()"
-            required
+            type="number"
+            id="weight"
+            name="weight"
+            [(ngModel)]="profile.weight"
           />
         </div>
+      </div>
 
-        <!-- ALTURA / PESO — fila perfecta -->
-        <div class="row-2col">
-          <div class="field">
-            <label for="height">Altura (cm)</label>
-            <input
-              type="number"
-              id="height"
-              name="height"
-              [(ngModel)]="profile.height"
-              placeholder="178"
-              (input)="clearError()"
-            />
-          </div>
+      <!-- NUEVO CAMPO: GÉNERO -->
+      <div class="form-group">
+        <label for="gender">Género</label>
+        <select
+          id="gender"
+          name="gender"
+          [(ngModel)]="profile.gender"
+          class="select-input"
+        >
+          <option value="male">Masculino</option>
+          <option value="female">Femenino</option>
+          <option value="other">Otro</option>
+        </select>
+      </div>
 
-          <div class="field">
-            <label for="weight">Peso (kg)</label>
-            <input
-              type="number"
-              id="weight"
-              name="weight"
-              [(ngModel)]="profile.weight"
-              placeholder="72"
-              (input)="clearError()"
-            />
-          </div>
-        </div>
-
-        <div class="buttons-row">
-          <button type="submit" class="btn primary">Guardar cambios</button>
-          <button routerLink="/profile" type="button" class="btn secondary">Cancelar</button>
-        </div>
-
-        <button type="button" class="btn fullwidth" (click)="togglePasswordChange()">
-          Cambiar contraseña
+      <div class="buttons-row">
+        <button type="submit" class="btn primary">Guardar cambios</button>
+        <button type="button" class="btn secondary" routerLink="/profile">
+          Volver
         </button>
       </div>
 
-      <!-- CAMBIO DE CONTRASEÑA -->
-      <div *ngIf="changingPassword" class="password-change">
-        <div class="form-group">
-          <label for="currentPassword">Contraseña actual</label>
-          <input type="password" id="currentPassword" #currentPass placeholder="••••••••" />
-        </div>
+      <button
+        type="button"
+        class="btn fullwidth"
+        (click)="togglePasswordChange()"
+      >
+        Cambiar contraseña
+      </button>
+    </form>
 
-        <div class="form-group">
-          <label for="repeatPassword">Repetir contraseña actual</label>
-          <input type="password" id="repeatPassword" #repeatPass placeholder="••••••••" />
-        </div>
+    <!-- CAMBIO DE CONTRASEÑA -->
+    <form *ngIf="changingPassword" class="form-section">
+      <div class="form-group">
+        <label for="currentPassword">Contraseña actual</label>
+        <input type="password" id="currentPassword" #currentPass />
+      </div>
 
-        <div class="form-group">
-          <label for="newPassword">Nueva contraseña</label>
-          <input type="password" id="newPassword" #newPass placeholder="••••••••" />
-        </div>
+      <div class="form-group">
+        <label for="repeatPassword">Repetir contraseña actual</label>
+        <input type="password" id="repeatPassword" #repeatPass />
+      </div>
 
-        <div class="buttons-row">
-          <button
-            type="button"
-            class="btn primary"
-            (click)="updatePassword(currentPass.value, repeatPass.value, newPass.value)"
-          >
-            Actualizar
-          </button>
+      <div class="form-group">
+        <label for="newPassword">Nueva contraseña</label>
+        <input type="password" id="newPassword" #newPass />
+      </div>
 
-          <button type="button" class="btn secondary" (click)="togglePasswordChange()">
-            Volver
-          </button>
-        </div>
+      <div class="buttons-row">
+        <button
+          type="button"
+          class="btn primary"
+          (click)="updatePassword(currentPass.value, repeatPass.value, newPass.value)"
+        >
+          Actualizar
+        </button>
+        <button type="button" class="btn secondary" (click)="togglePasswordChange()">
+          Volver
+        </button>
       </div>
     </form>
   </div>

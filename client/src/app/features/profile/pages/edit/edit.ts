@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ViewEncapsulation } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
 import { RouterModule, Router } from '@angular/router';
@@ -11,21 +11,21 @@ import { ProfileInterface } from '../../models/profile';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './edit.html',
-  styleUrls: ['./edit.scss'],
-  encapsulation: ViewEncapsulation.Emulated // asegura que el CSS se aplique localmente
+  styleUrls: ['./edit.scss']
 })
 export class Edit implements OnInit {
-
   private profileService = inject(ProfileService);
-  private authService = inject(AuthService);
   private router = inject(Router);
+  private authService = inject(AuthService);
 
   profile: ProfileInterface = {
     name: '',
     email: '',
     height: 0,
     weight: 0,
-    age: 0
+    age: 0,
+    gender: '',
+    avatar: ''
   };
 
   isLoading = false;
@@ -37,7 +37,6 @@ export class Edit implements OnInit {
     this.loadProfile();
   }
 
-  // Obtener datos actuales del usuario
   loadProfile() {
     this.isLoading = true;
     this.profileService.getProfile().subscribe({
@@ -45,15 +44,13 @@ export class Edit implements OnInit {
         this.profile = res;
         this.isLoading = false;
       },
-      error: (err) => {
+      error: () => {
         this.isLoading = false;
-        console.error(err);
-        this.errorMessage = 'No se pudo cargar el perfil.';
+        this.errorMessage = 'No se pudo cargar la información del perfil.';
       }
     });
   }
 
-  // Guardar cambios de perfil
   updateProfile(form: NgForm) {
     if (form.invalid) return;
     this.errorMessage = '';
@@ -67,35 +64,30 @@ export class Edit implements OnInit {
       },
       error: (err) => {
         this.isLoading = false;
-        if (err.status === 400 && err.error?.message) {
-          this.errorMessage = err.error.message;
-        } else {
-          this.errorMessage = 'Error al actualizar el perfil.';
-        }
+        this.errorMessage =
+          err.error?.message || 'Error al actualizar el perfil.';
       }
     });
   }
 
-  // Cambiar contraseña
   updatePassword(current: string, repeat: string, newPass: string) {
     if (!current || !repeat || !newPass) {
       this.errorMessage = 'Completa todos los campos.';
       return;
     }
+
     if (current !== repeat) {
       this.errorMessage = 'Las contraseñas actuales no coinciden.';
       return;
     }
 
-    this.errorMessage = '';
     this.isLoading = true;
-
     this.profileService
       .updatePassword({ currentPassword: current, newPassword: newPass })
       .subscribe({
         next: () => {
           this.isLoading = false;
-          this.successMessage = 'Contraseña actualizada correctamente.';
+          this.successMessage = 'Contraseña actualizada.';
           this.changingPassword = false;
           setTimeout(() => (this.successMessage = ''), 3000);
         },
@@ -104,6 +96,10 @@ export class Edit implements OnInit {
           this.errorMessage = 'Error al actualizar la contraseña.';
         }
       });
+  }
+
+  changeAvatar() {
+    alert('Funcionalidad de subir avatar próximamente 📸');
   }
 
   clearError() {

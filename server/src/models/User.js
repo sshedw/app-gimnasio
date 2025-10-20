@@ -22,6 +22,9 @@ const userSchema = new mongoose.Schema({
     weight: {
         type: Number
     },
+    gender: {
+        type: String
+    },
     role: {
         type: String,
         enum: ['user', 'mod', 'admin', 'owner'], default: 'user'

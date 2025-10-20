@@ -14,29 +14,27 @@ class UserService {
         return user;
     }
 
-    //Metodo para actualizar el perfil por usuario
     async updateProfile(userId, data) {
-        const allowedFields = ['name', 'email', 'height','weight', 'age', 'gender']
-        const filteredData = {};
-        //evitar actualizar campos no permitidos
-        for(const key of allowedFields) {
-            if(data[key] !== undefined) filteredData=data[key];
-        }
+  const allowedFields = ['name', 'email', 'height', 'weight', 'age', 'gender'];
+  const filteredData = {};
 
-        const updateUser = await User.findByIdAndUpdate(
-            userId,
-            {$set: filteredData},
-            {
-                new: true,
-                runValidators: true,
-                projection: {
-                    password: 0
-                }
-            });
-
-            if(!updateUser) throw new Error('Usuario no encontrado');
-            return updateUser;
+  // ✅ solo agregamos campos válidos
+  for (const key of allowedFields) {
+    if (data[key] !== undefined) {
+      filteredData[key] = data[key];
     }
+  }
+
+  // ✅ encuentra el usuario y actualiza sus datos
+  const user = await User.findById(userId).select('-password');
+  if (!user) throw new Error('Usuario no encontrado');
+
+  Object.assign(user, filteredData); // 🔥 sin reasignar const, sin bugs
+  await user.save();
+
+  return user;
+}
+
 
     async deleteUser(userId) {
         const user = await User.findOneAndDelete(userId);

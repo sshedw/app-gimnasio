@@ -32,7 +32,9 @@ export class ProfileService {
     }
 
     updateProfile(profile: ProfileInterface): Observable<ProfileInterface> {
-        return this.http.put<ProfileInterface>(`${this.URL_API}/`, profile)
+        const token = localStorage.getItem('token') || '';
+        const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`)
+        return this.http.put<ProfileInterface>(`${this.URL_API}/`, profile, {headers})
     }
     
     uploadAavatar(formData: FormData): Observable<{avatarUrl: string}> {
