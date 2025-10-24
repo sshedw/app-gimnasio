@@ -1,4 +1,5 @@
 import User from '../models/User.js';
+import bcrypt from 'bcryptjs';
 
 //Clase servicio de usuario
 class UserService {
@@ -34,6 +35,24 @@ class UserService {
 
   return user;
 }
+
+async updatePassword(userId, currentPassword, newPassword) {
+  // trae el password aunque tenga select:false
+  const user = await User.findById(userId).select('+password');
+  if (!user) throw new Error('Usuario no encontrado.');
+
+  const ok = await bcrypt.compare(currentPassword, user.password);
+  if (!ok) throw new Error('La contraseña actual es incorrecta.');
+
+  // ❌ NO: user.password = await bcrypt.hash(newPassword, 10);
+  // ✅ SÍ:
+  user.password = newPassword;       // en plano
+  await user.save();                 // el pre('save') hace el hash UNA vez
+
+  return { message: 'Contraseña actualizada correctamente.' };
+}
+
+
 
 
     async deleteUser(userId) {

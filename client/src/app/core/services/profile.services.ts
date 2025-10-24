@@ -45,7 +45,15 @@ export class ProfileService {
         return this.http.delete<{message: string}>(`${this.URL_API}/delete`);
     }
 
-     updatePassword(data: { currentPassword: string; newPassword: string }): Observable<{ message: string }> {
-    return this.http.put<{ message: string }>(`${this.URL_API}/update-password`, data);
-  }
+    updatePassword(data: { currentPassword: string; newPassword: string }) {
+  const token = localStorage.getItem('token') || '';
+  const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
+
+  return this.http.put<{ message: string }>(
+    `${this.URL_API}/updatePassword`,
+    data,
+    { headers }
+  );
+}
+
 }

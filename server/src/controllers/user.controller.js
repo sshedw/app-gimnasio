@@ -1,4 +1,5 @@
 import userServices from "../services/user.services.js";
+import bcrypt from 'bcryptjs'
 
 class UserController {
     async getProfile(req, res){
@@ -13,6 +14,7 @@ class UserController {
                 message: error.message
             })
         }
+
     }
 
     async updateProfile(req, res) {
@@ -28,6 +30,27 @@ class UserController {
             
         }
     }
+
+
+    async updatePassword(req, res) {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({ message: "Debes completar todos los campos." });
+    }
+
+    const result = await userServices.updatePassword(
+      req.user.id,
+      currentPassword,
+      newPassword
+    );
+
+    res.status(200).json(result);
+  } catch (error) {
+    console.error("❌ Error en updatePassword:", error.message);
+    res.status(400).json({ message: error.message });
+  }
+}
 
     async deleteAccount(req, res) {
         try {

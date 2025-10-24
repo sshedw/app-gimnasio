@@ -6,6 +6,8 @@ const router = Router();
 
 router.get('/', verifyAuth, UserController.getProfile);
 router.put('/', verifyAuth, UserController.updateProfile);
+router.put('/updatePassword',verifyAuth, UserController.updatePassword);
 router.delete('/', verifyAuth, UserController.deleteAccount);
+
 
 export default router;
