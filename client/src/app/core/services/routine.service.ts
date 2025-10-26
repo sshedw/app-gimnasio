@@ -79,4 +79,13 @@ export class RoutineService {
       })
     );
   }
+
+
+  deleteRoutine(id: string) {
+  const token = localStorage.getItem('token');
+  const headers = { Authorization: `Bearer ${token}` };
+  return this.http.delete(`${this.URL_API}/${id}`, { headers });
+}
+
+
 }

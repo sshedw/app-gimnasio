@@ -91,3 +91,45 @@
   background: rgba(0, 255, 157, 0.4);
   transform: scale(1.05);
 }
+
+
+.header-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 1200px;
+  margin-bottom: 2rem;
+}
+
+.btn-create {
+  background: rgba(0, 255, 157, 0.2);
+  color: #00ff9d;
+  border: none;
+  border-radius: 0.6rem;
+  padding: 0.6rem 1.4rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-create:hover {
+  background: rgba(0, 255, 157, 0.4);
+  transform: scale(1.05);
+}
+
+.btn-delete {
+  background: rgba(255, 0, 0, 0.2);
+  color: #ff6b6b;
+  border: none;
+  border-radius: 0.5rem;
+  padding: 0.4rem 0.9rem;
+  margin-left: 0.5rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-delete:hover {
+  background: rgba(255, 0, 0, 0.35);
+  transform: scale(1.05);
+}

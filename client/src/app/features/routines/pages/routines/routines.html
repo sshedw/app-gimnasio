@@ -1,65 +1,74 @@
 <section class="routines-container">
-  <h2 class="title">Mis Rutinas</h2>
+  <div class="header-actions">
+    <h2 class="title">Mis Rutinas</h2>
+    <button class="btn-create" (click)="goToCreate()">
+      + Crear Rutina
+    </button>
+  </div>
 
-  <div class="routines-grid">
-    <!-- CARD 1 -->
-    <div class="routine-card">
+  <!-- Estado de carga -->
+  <div *ngIf="isLoading" class="loading">
+    <p>Cargando rutinas...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="!isLoading && errorMessage" class="error">
+    <p>{{ errorMessage }}</p>
+  </div>
+
+  <!-- Lista -->
+  <div *ngIf="!isLoading && routines.length > 0" class="routines-grid">
+    <div class="routine-card" *ngFor="let routine of routines">
       <div class="card-header">
-        <i class="fa-solid fa-dumbbell icon"></i>
-        <h3>Rutina Lorem Ipsum</h3>
+        <i
+          class="fa-solid icon"
+          [ngClass]="{
+            'fa-dumbbell': routine.days?.length >= 5,
+            'fa-bolt': routine.days?.length === 3,
+            'fa-fire': routine.days?.length === 4,
+            'fa-person-running': routine.days?.length <= 2
+          }"
+        ></i>
+        <h3>{{ routine.name }}</h3>
       </div>
 
       <div class="card-body">
-        <p><i class="fa-regular fa-calendar"></i> Inicio: 12/08/2025</p>
-        <p><i class="fa-solid fa-rotate"></i> Última actualización: 17/10/2025</p>
-        <p><i class="fa-regular fa-clock"></i> Días activos: 5</p>
+        <p>
+          <i class="fa-regular fa-calendar"></i>
+          Inicio: {{ routine.startDate | date: 'dd/MM/yyyy' }}
+        </p>
+        <p>
+          <i class="fa-solid fa-rotate"></i>
+          Última actualización: {{ routine.updatedAt | date: 'dd/MM/yyyy' }}
+        </p>
+        <p>
+          <i class="fa-regular fa-clock"></i>
+          Días activos: {{ routine.days?.length || 0 }}
+        </p>
       </div>
 
       <div class="card-footer">
-        <button class="btn-manage">
+        <button class="btn-manage" (click)="goToRoutine(routine._id)">
           Gestionar <i class="fa-solid fa-arrow-right"></i>
+        </button>
+
+        <button
+          class="btn-delete"
+          [disabled]="isDeleting === routine._id"
+          (click)="deleteRoutine(routine._id)"
+        >
+          <i *ngIf="isDeleting === routine._id" class="fa-solid fa-spinner fa-spin"></i>
+          <span *ngIf="isDeleting !== routine._id">
+            <i class="fa-solid fa-trash"></i> Eliminar
+          </span>
         </button>
       </div>
     </div>
+  </div>
 
-    <!-- CARD 2 -->
-    <div class="routine-card">
-      <div class="card-header">
-        <i class="fa-solid fa-bolt icon"></i>
-        <h3>Programa Dolor Ipsum</h3>
-      </div>
-
-      <div class="card-body">
-        <p><i class="fa-regular fa-calendar"></i> Inicio: 05/07/2025</p>
-        <p><i class="fa-solid fa-rotate"></i> Última actualización: 02/09/2025</p>
-        <p><i class="fa-regular fa-clock"></i> Días activos: 3</p>
-      </div>
-
-      <div class="card-footer">
-        <button class="btn-manage">
-          Gestionar <i class="fa-solid fa-arrow-right"></i>
-        </button>
-      </div>
-    </div>
-
-    <!-- CARD 3 -->
-    <div class="routine-card">
-      <div class="card-header">
-        <i class="fa-solid fa-fire icon"></i>
-        <h3>Split Ipsum Intenso</h3>
-      </div>
-
-      <div class="card-body">
-        <p><i class="fa-regular fa-calendar"></i> Inicio: 10/06/2025</p>
-        <p><i class="fa-solid fa-rotate"></i> Última actualización: 29/08/2025</p>
-        <p><i class="fa-regular fa-clock"></i> Días activos: 4</p>
-      </div>
-
-      <div class="card-footer">
-        <button class="btn-manage">
-          Gestionar <i class="fa-solid fa-arrow-right"></i>
-        </button>
-      </div>
-    </div>
+  <!-- Vacío -->
+  <div *ngIf="!isLoading && routines.length === 0 && !errorMessage" class="empty">
+    <p>No tienes rutinas creadas todavía.</p>
+    <button class="btn-create" (click)="goToCreate()">+ Crear Rutina</button>
   </div>
 </section>
