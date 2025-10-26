@@ -33,7 +33,6 @@
           <span class="label">Peso:</span>
           <span class="value">{{ profile.weight || '—' }} kg</span>
         </div>
-        
       </div>
 
       <div class="actions">
@@ -50,68 +49,106 @@
     </ng-template>
   </div>
 
-  <!-- ESTADÍSTICAS DERECHA -->
+  <!-- PANEL DERECHO -->
   <div class="stats-panel glass-card">
-    <!-- Botón 1 -->
+    <!-- 🔹 RESUMEN -->
     <button class="toggle-btn" (click)="toggleSection('summary')">
       <i class="fa-solid fa-chart-line"></i>
       Resumen de Actividad
     </button>
 
     <div class="toggle-content" [class.active]="openSection === 'summary'">
-      <div class="stats-grid">
-        <div class="stat-box">
-          <i class="fa-solid fa-dumbbell icon"></i>
-          <div class="stat-info">
-            <h3>Rutinas activas</h3>
-            <p>3 rutinas</p>
+      <ng-container *ngIf="!isLoadingSummary; else loadingSummary">
+        <div class="stats-grid" *ngIf="summary; else noSummary">
+          <div class="stat-box">
+            <i class="fa-solid fa-dumbbell icon"></i>
+            <div class="stat-info">
+              <h3>Rutinas activas</h3>
+              <p>{{ summary.totalRoutines }} rutinas</p>
+            </div>
+          </div>
+          <div class="stat-box">
+            <i class="fa-solid fa-repeat icon"></i>
+            <div class="stat-info">
+              <h3>Ejercicios registrados</h3>
+              <p>{{ summary.totalExercises }} ejercicios</p>
+            </div>
+          </div>
+          <div class="stat-box">
+            <i class="fa-solid fa-bolt icon"></i>
+            <div class="stat-info">
+              <h3>Progresos guardados</h3>
+              <p>{{ summary.totalSessions }} sesiones</p>
+            </div>
+          </div>
+          <div class="stat-box">
+            <i class="fa-solid fa-chart-line icon"></i>
+            <div class="stat-info">
+              <h3>Progresión</h3>
+              <p>{{ summary.progression }}</p>
+            </div>
           </div>
         </div>
-        <div class="stat-box">
-          <i class="fa-solid fa-repeat icon"></i>
-          <div class="stat-info">
-            <h3>Ejercicios registrados</h3>
-            <p>56 ejercicios</p>
-          </div>
-        </div>
-        <div class="stat-box">
-          <i class="fa-solid fa-bolt icon"></i>
-          <div class="stat-info">
-            <h3>Progresos guardados</h3>
-            <p>24 sesiones</p>
-          </div>
-        </div>
-        <div class="stat-box">
-          <i class="fa-solid fa-chart-line icon"></i>
-          <div class="stat-info">
-            <h3>Progresión</h3>
-            <p>+2.5% / 4 semanas</p>
-          </div>
-        </div>
-      </div>
+
+        <ng-template #noSummary>
+          <p>No hay estadísticas aún.</p>
+        </ng-template>
+      </ng-container>
+
+      <ng-template #loadingSummary>
+        <p>Cargando resumen...</p>
+      </ng-template>
     </div>
 
-    <!-- Botón 2 -->
+    <!-- 🔹 RUTINAS RECIENTES -->
     <button class="toggle-btn" (click)="toggleSection('routines')">
       <i class="fa-solid fa-clock-rotate-left"></i>
       Últimas Rutinas
     </button>
 
     <div class="toggle-content" [class.active]="openSection === 'routines'">
-      <div class="routine-list">
-        <div class="routine-item">
-          <h4>Push Pull Legs</h4>
-          <p>Actualizada: 12/10/2025</p>
+      <ng-container *ngIf="!isLoadingRoutines; else loadingRoutines">
+        <div *ngIf="routines.length > 0; else noRoutines" class="routine-list">
+          <div *ngFor="let routine of routines" class="routine-item glass-card">
+            <h4>{{ routine.name }}</h4>
+            <p><i class="fa-regular fa-calendar"></i> Creada: {{ routine.createdAt | date:'dd/MM/yyyy' }}</p>
+            <p><i class="fa-solid fa-rotate"></i> Actualizada: {{ routine.updatedAt | date:'dd/MM/yyyy' }}</p>
+            <p><i class="fa-regular fa-clock"></i> Días activos: {{ routine.days?.length }}</p>
+
+            <p *ngIf="routine.days?.length">
+              <i class="fa-solid fa-dumbbell"></i>
+              Tipos de día:
+              <span *ngFor="let d of routine.days; let i = index">
+                {{ d.type | titlecase }}<span *ngIf="i < routine.days.length - 1">, </span>
+              </span>
+            </p>
+
+            <p *ngIf="routine.days?.length">
+              <i class="fa-solid fa-person-running"></i>
+              Grupos:
+              <span *ngFor="let day of routine.days; let lastDay = last">
+                <ng-container *ngFor="let mg of day.muscleGroups; let lastGroup = last">
+                  {{ mg.name }}<span *ngIf="!lastGroup || !lastDay">, </span>
+                </ng-container>
+              </span>
+            </p>
+
+            <p *ngIf="routine.progressiveOverload?.enabled">
+              <i class="fa-solid fa-chart-line"></i>
+              Progresión: +{{ routine.progressiveOverload.percentageIncrease }}%
+              cada {{ routine.progressiveOverload.increaseEveryWeeks }} semanas
+            </p>
+          </div>
         </div>
-        <div class="routine-item">
-          <h4>Full Body Volumen</h4>
-          <p>Actualizada: 25/09/2025</p>
-        </div>
-        <div class="routine-item">
-          <h4>Descanso Activo</h4>
-          <p>Actualizada: 03/09/2025</p>
-        </div>
-      </div>
+
+        <ng-template #noRoutines>
+          <p>No tienes rutinas creadas todavía.</p>
+        </ng-template>
+      </ng-container>
+
+      <ng-template #loadingRoutines>
+        <p>Cargando rutinas...</p>
+      </ng-template>
     </div>
   </div>
 </div>

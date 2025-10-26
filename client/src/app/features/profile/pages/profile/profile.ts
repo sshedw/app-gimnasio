@@ -1,24 +1,22 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
-import { ProfileService} from '../../../../core/services/profile.services';
+import { ProfileService } from '../../../../core/services/profile.service';
 import { AuthService } from '../../../../core/services/auth.services';
+import { RoutineService } from '../../../../core/services/routine.service';
 import { ProfileInterface } from '../../models/profile';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [
-    CommonModule,
-    RouterModule
-  ],
+  imports: [CommonModule, RouterModule],
   templateUrl: './profile.html',
   styleUrl: './profile.scss'
 })
 export class Profile implements OnInit {
-
   private profileService = inject(ProfileService);
   private authService = inject(AuthService);
+  private routineService = inject(RoutineService);
   private router = inject(Router);
 
   profile: ProfileInterface | null = null;
@@ -27,16 +25,22 @@ export class Profile implements OnInit {
   openSection: string | null = null;
   currentTime: string = '';
 
+  summary: any = null;
+  routines: any[] = [];
+  isLoadingSummary = false;
+  isLoadingRoutines = false;
+
   ngOnInit() {
     this.loadProfile();
+    this.loadSummary();
+    this.loadRecentRoutines();
     this.updateTime();
-    // Actualiza la hora cada minuto
     setInterval(() => this.updateTime(), 60000);
   }
 
+  // 🧩 Perfil del usuario
   loadProfile() {
     this.isLoading = true;
-
     this.profileService.getProfile().subscribe({
       next: (res) => {
         this.profile = res;
@@ -46,6 +50,36 @@ export class Profile implements OnInit {
         this.isLoading = false;
         console.error(err);
         this.errorMessage = 'No se pudieron cargar los datos del perfil.';
+      }
+    });
+  }
+
+  // 📊 Resumen
+  loadSummary() {
+    this.isLoadingSummary = true;
+    this.routineService.getRoutineSummary().subscribe({
+      next: (res) => {
+        this.summary = res;
+        this.isLoadingSummary = false;
+      },
+      error: (err) => {
+        this.isLoadingSummary = false;
+        console.error('Error al cargar resumen:', err);
+      }
+    });
+  }
+
+  // 🕒 Últimas rutinas
+  loadRecentRoutines() {
+    this.isLoadingRoutines = true;
+    this.routineService.getRecentRoutines().subscribe({
+      next: (res) => {
+        this.routines = res;
+        this.isLoadingRoutines = false;
+      },
+      error: (err) => {
+        this.isLoadingRoutines = false;
+        console.error('Error al cargar rutinas:', err);
       }
     });
   }
@@ -64,6 +98,5 @@ export class Profile implements OnInit {
   logout() {
     this.authService.logout();
     this.router.navigate(['/auth/login']);
-    
   }
 }
