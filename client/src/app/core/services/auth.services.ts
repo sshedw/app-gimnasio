@@ -39,5 +39,11 @@ export class AuthService {
   // cerrar sesión
   logout() {
     localStorage.removeItem('token');
+    sessionStorage.clear();
   }
+
+  isAuthenticated(): boolean {
+  return !!localStorage.getItem('token');
+}
+
 }

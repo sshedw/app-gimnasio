@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ViewChild, OnInit } from '@angular/core';
 import { NgForm, FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
@@ -14,13 +14,24 @@ import { AuthService } from '../../../../core//services/auth.services';
   templateUrl: './login.html',
   styleUrl: './login.scss'
 })
-export class Login {
+export class Login implements OnInit{
+
+  @ViewChild('loginForm') loginForm!: NgForm;
 
   constructor(public authService: AuthService) {}
   private router = inject(Router);
 
   isLoading = false;
   errorMessage = '';
+
+ ngOnInit() {
+  setTimeout(() => {
+    if(this.loginForm) {
+      this.loginForm.resetForm();
+    }
+  })
+ }
+
 
   loginUser(form: NgForm) {
     if(form.invalid) return;

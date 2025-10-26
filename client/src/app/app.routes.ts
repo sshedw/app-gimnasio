@@ -1,4 +1,6 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/guards/auth.guard';
+import { guestGuard } from './core/guards/guest.guard';
 
 
 export const routes: Routes = [
@@ -12,6 +14,7 @@ export const routes: Routes = [
     //Auth routes
     {
         path: 'auth',
+        canMatch: [guestGuard],
         loadChildren: () =>
             import('./features/auth/auth.routes').then(m=>m.authRoutes)     
     },
@@ -19,6 +22,7 @@ export const routes: Routes = [
     //Profile
     {
         path: 'profile',
+        canMatch: [authGuard],
         loadChildren: () =>
             import('./features/profile/profile.routes').then(m=>m.profileRoutes)
     },
@@ -26,6 +30,7 @@ export const routes: Routes = [
     //Routines
     {
         path: 'routines',
+        canMatch: [authGuard],
         loadChildren: () => 
             import('./features/routines/routines.routes').then(m=>m.routinesRoutes)
     },
@@ -33,6 +38,7 @@ export const routes: Routes = [
     //Progress
     {
         path: 'progress',
+        canMatch: [authGuard],
         loadChildren: () => 
             import('./features/progress/progress.routes').then(m=> m.progressRoutes)
     },
