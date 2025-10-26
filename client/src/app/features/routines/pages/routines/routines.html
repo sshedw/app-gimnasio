@@ -1,24 +1,14 @@
 <section class="routines-container">
-  <div class="header-actions">
+  <div class="header">
     <h2 class="title">Mis Rutinas</h2>
-    <button class="btn-create" (click)="goToCreate()">
-      + Crear Rutina
-    </button>
+    <button class="btn-create" (click)="createRoutine()">+ Crear Rutina</button>
   </div>
 
-  <!-- Estado de carga -->
-  <div *ngIf="isLoading" class="loading">
-    <p>Cargando rutinas...</p>
-  </div>
+  <div *ngIf="isLoading" class="loading">Cargando rutinas...</div>
+  <div *ngIf="!isLoading && errorMessage" class="error">{{ errorMessage }}</div>
 
-  <!-- Error -->
-  <div *ngIf="!isLoading && errorMessage" class="error">
-    <p>{{ errorMessage }}</p>
-  </div>
-
-  <!-- Lista -->
   <div *ngIf="!isLoading && routines.length > 0" class="routines-grid">
-    <div class="routine-card" *ngFor="let routine of routines">
+    <div *ngFor="let routine of routines" class="routine-card">
       <div class="card-header">
         <i
           class="fa-solid icon"
@@ -33,42 +23,57 @@
       </div>
 
       <div class="card-body">
-        <p>
-          <i class="fa-regular fa-calendar"></i>
-          Inicio: {{ routine.startDate | date: 'dd/MM/yyyy' }}
-        </p>
-        <p>
-          <i class="fa-solid fa-rotate"></i>
-          Última actualización: {{ routine.updatedAt | date: 'dd/MM/yyyy' }}
-        </p>
-        <p>
-          <i class="fa-regular fa-clock"></i>
-          Días activos: {{ routine.days?.length || 0 }}
-        </p>
+        <p><i class="fa-regular fa-calendar"></i> Inicio: {{ routine.startDate | date: 'dd/MM/yyyy' }}</p>
+        <p><i class="fa-solid fa-rotate"></i> Última actualización: {{ routine.updatedAt | date: 'dd/MM/yyyy' }}</p>
+        <p><i class="fa-regular fa-clock"></i> Días activos: {{ routine.days?.length || 0 }}</p>
       </div>
 
       <div class="card-footer">
-        <button class="btn-manage" (click)="goToRoutine(routine._id)">
+        <button class="btn-manage" (click)="manageRoutine(routine)">
           Gestionar <i class="fa-solid fa-arrow-right"></i>
         </button>
-
-        <button
-          class="btn-delete"
-          [disabled]="isDeleting === routine._id"
-          (click)="deleteRoutine(routine._id)"
-        >
-          <i *ngIf="isDeleting === routine._id" class="fa-solid fa-spinner fa-spin"></i>
-          <span *ngIf="isDeleting !== routine._id">
-            <i class="fa-solid fa-trash"></i> Eliminar
-          </span>
+        <button class="btn-delete" (click)="openDeleteModal(routine)">
+          <i class="fa-solid fa-trash"></i> Eliminar
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Vacío -->
-  <div *ngIf="!isLoading && routines.length === 0 && !errorMessage" class="empty">
-    <p>No tienes rutinas creadas todavía.</p>
-    <button class="btn-create" (click)="goToCreate()">+ Crear Rutina</button>
+  <div *ngIf="!isLoading && routines.length === 0 && !errorMessage" class="no-routines">
+    <p>No tienes rutinas creadas aún.</p>
+    <button class="btn-create" (click)="createRoutine()">+ Crear Rutina</button>
   </div>
 </section>
+
+<!-- MODAL ELIMINACIÓN -->
+<div class="modal-overlay" *ngIf="showDeleteModal">
+  <div class="modal">
+    <h3><i class="fa-solid fa-triangle-exclamation"></i> Eliminar Rutina</h3>
+    <p>¿Seguro que deseas eliminar <strong>{{ routineToDelete?.name }}</strong>?<br>Esta acción no se puede deshacer.</p>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" (click)="closeDeleteModal()">Cancelar</button>
+      <button class="btn-confirm" (click)="confirmDelete()" [disabled]="isDeleting === routineToDelete?._id">
+        <i class="fa-solid fa-trash"></i>
+        {{ isDeleting === routineToDelete?._id ? 'Eliminando...' : 'Eliminar' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div
+  class="toast"
+  *ngIf="showToast"
+  [ngClass]="{ success: toastType === 'success', error: toastType === 'error' }"
+>
+  <i
+    class="fa-solid"
+    [ngClass]="{
+      'fa-check-circle': toastType === 'success',
+      'fa-circle-exclamation': toastType === 'error'
+    }"
+  ></i>
+  {{ toastMessage }}
+</div>
+

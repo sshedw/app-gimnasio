@@ -8,6 +8,6 @@ export const routinesRoutes: Routes = [
         path: '', component: Routines
     },
     {
-        path: 'gestion', component: Routine
+        path: 'me', component: Routine
     }
 ];

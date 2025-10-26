@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { RoutineService } from '../../../../core/services/routine.service';
+import { RoutineStateService } from '../../../../core/services/routine-state.service';
 
 @Component({
   selector: 'app-routines',
@@ -11,13 +12,21 @@ import { RoutineService } from '../../../../core/services/routine.service';
   styleUrl: './routines.scss'
 })
 export class Routines implements OnInit {
+  private routineState = inject(RoutineStateService);
   private routineService = inject(RoutineService);
   private router = inject(Router);
 
   routines: any[] = [];
   isLoading = false;
   errorMessage = '';
-  isDeleting: string | null = null; // id de rutina que se está borrando
+  isDeleting: string | null = null;
+  routineToDelete: any = null;
+  showDeleteModal = false;
+
+  // 🟩 Toast
+  showToast = false;
+  toastMessage = '';
+  toastType: 'success' | 'error' = 'success';
 
   ngOnInit() {
     this.loadRoutines();
@@ -45,31 +54,50 @@ export class Routines implements OnInit {
     });
   }
 
-  // Navegar a detalle
-  goToRoutine(routineId: string) {
-    this.router.navigate(['/routines', routineId]);
+  manageRoutine(routine: any) {
+    this.routineState.setRoutine(routine);
+    this.router.navigate(['/routines/me']);
   }
 
-  // Eliminar rutina
-  deleteRoutine(id: string) {
-    const confirmDelete = confirm('¿Seguro que deseas eliminar esta rutina?');
-    if (!confirmDelete) return;
+  openDeleteModal(routine: any) {
+    this.routineToDelete = routine;
+    this.showDeleteModal = true;
+  }
 
+  closeDeleteModal() {
+    this.showDeleteModal = false;
+    this.routineToDelete = null;
+  }
+
+  confirmDelete() {
+    if (!this.routineToDelete) return;
+    const id = this.routineToDelete._id;
     this.isDeleting = id;
+
     this.routineService.deleteRoutine(id).subscribe({
-      next: (res) => {
+      next: () => {
         this.routines = this.routines.filter(r => r._id !== id);
         this.isDeleting = null;
+        this.showDeleteModal = false;
+        this.showToastMessage('Rutina eliminada correctamente ✅', 'success');
       },
       error: (err) => {
         console.error('Error al eliminar rutina:', err);
         this.isDeleting = null;
+        this.showToastMessage('Error al eliminar rutina ❌', 'error');
       }
     });
   }
 
-  // Navegar a crear rutina
-  goToCreate() {
-    this.router.navigate(['/routines/create']);
+  createRoutine() {
+    this.router.navigate(['/routine/create']);
+  }
+
+  // 🟩 Método para mostrar el toast
+  showToastMessage(message: string, type: 'success' | 'error') {
+    this.toastMessage = message;
+    this.toastType = type;
+    this.showToast = true;
+    setTimeout(() => (this.showToast = false), 3500); // desaparece en 3.5s
   }
 }

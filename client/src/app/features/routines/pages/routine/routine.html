@@ -1,0 +1,99 @@
+<section class="routine-detail">
+  <!-- ENCABEZADO -->
+  <div class="header">
+    <div class="routine-meta">
+      <h2><i class="fa-solid fa-dumbbell"></i> {{ routine?.name }}</h2>
+      <div class="routine-stats">
+        <p><i class="fa-regular fa-calendar"></i> Inicio: {{ routine?.startDate | date: 'dd/MM/yyyy' }}</p>
+        <p><i class="fa-solid fa-rotate"></i> Última actualización: {{ routine?.updatedAt | date: 'dd/MM/yyyy' }}</p>
+        <p><i class="fa-solid fa-clock"></i> {{ routine?.days?.length }} días activos</p>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-edit"><i class="fa-solid fa-pen"></i> Editar</button>
+      <button class="btn-back" (click)="goBack()"><i class="fa-solid fa-arrow-left"></i> Volver</button>
+    </div>
+  </div>
+
+  <!-- CONTENEDOR DE DÍAS -->
+  <div class="days-container">
+    <div
+      *ngFor="let day of routine?.days"
+      class="day-card"
+      [ngClass]="{
+        training: day.type === 'training',
+        active_rest: day.type === 'active_rest',
+        rest: day.type === 'rest'
+      }"
+    >
+      <div class="day-header">
+        <h3>
+          <i
+            class="fa-solid"
+            [ngClass]="{
+              'fa-dumbbell': day.type === 'training',
+              'fa-person-walking': day.type === 'active_rest',
+              'fa-bed': day.type === 'rest'
+            }"
+          ></i>
+          {{ day.dayName }} — {{ getDayTypeLabel(day.type) }}
+        </h3>
+      </div>
+
+      <!-- GRUPOS MUSCULARES -->
+      <div *ngIf="day.muscleGroups?.length > 0" class="muscle-section">
+        <div *ngFor="let group of day.muscleGroups" class="muscle-group">
+          <h4><i class="fa-solid fa-layer-group"></i> {{ group.name }}</h4>
+
+          <div *ngFor="let exercise of group.exercises" class="exercise">
+            <div class="exercise-header">
+              <h5>{{ exercise.name }}</h5>
+              <p class="notes" *ngIf="exercise.notes">💬 {{ exercise.notes }}</p>
+            </div>
+            <p class="description" *ngIf="exercise.description">{{ exercise.description }}</p>
+                        <div class="series-grid">
+                            <div class="series-item" *ngFor="let s of exercise.series">
+                                <span class="serie-number">
+                                <i class="fa-solid fa-list-ol"></i> Serie {{ s.number }}
+                                </span>
+
+                                <span>
+                                <i class="fa-solid fa-dumbbell"></i> {{ s.repetitions }} reps
+                                </span>
+
+                                <span *ngIf="s.weight">
+                                <i class="fa-solid fa-weight-hanging"></i> {{ s.weight }} kg
+                                </span>
+
+                                <span>
+                                <i class="fa-regular fa-clock"></i> {{ s.restTime }}s descanso
+                                </span>
+
+                                <span *ngIf="s.rir">
+                                <i class="fa-solid fa-bolt"></i> RIR {{ s.rir }}
+                                </span>
+                            </div>
+                            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACTIVIDADES DESCANSO ACTIVO -->
+      <div *ngIf="day.type === 'active_rest'" class="activities">
+        <h4><i class="fa-solid fa-person-running"></i> Actividades</h4>
+        <ul>
+          <li *ngFor="let a of day.activities">
+            <i class="fa-regular fa-clock"></i>
+            {{ a.name }} — {{ a.duration }} min ({{ a.intensity }})
+          </li>
+        </ul>
+      </div>
+
+      <!-- DÍA DE DESCANSO -->
+      <div *ngIf="day.type === 'rest'" class="rest-day">
+        <p><i class="fa-solid fa-bed"></i> Día de descanso total 😴</p>
+      </div>
+    </div>
+  </div>
+</section>
