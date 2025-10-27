@@ -6,6 +6,7 @@ import { Observable, map } from 'rxjs';
   providedIn: 'root'
 })
 export class RoutineService {
+  // ⚙️ URL base del backend
   private URL_API = 'http://localhost:4444/api/routine';
 
   constructor(private http: HttpClient) {}
@@ -17,11 +18,32 @@ export class RoutineService {
     return this.http.get(`${this.URL_API}`, { headers });
   }
 
+  // ✅ Crear nueva rutina
+  createRoutine(routineData: any): Observable<any> {
+    const token = localStorage.getItem('token');
+    const headers = { Authorization: `Bearer ${token}` };
+    return this.http.post(`${this.URL_API}`, routineData, { headers });
+  }
+
+  // ✅ Actualizar rutina existente
+  updateRoutine(id: string, routineData: any): Observable<any> {
+    const token = localStorage.getItem('token');
+    const headers = { Authorization: `Bearer ${token}` };
+    return this.http.put(`${this.URL_API}/${id}`, routineData, { headers });
+  }
+
+  // ✅ Eliminar rutina
+  deleteRoutine(id: string): Observable<any> {
+    const token = localStorage.getItem('token');
+    const headers = { Authorization: `Bearer ${token}` };
+    return this.http.delete(`${this.URL_API}/${id}`, { headers });
+  }
+
   // ✅ Obtener las últimas 3 rutinas (ordenadas por fecha)
   getRecentRoutines(): Observable<any[]> {
     return this.getUserRoutines().pipe(
       map((res: any) => {
-        if (!res.success) return [];
+        if (!res.success || !res.routines) return [];
         return res.routines
           .sort(
             (a: any, b: any) =>
@@ -32,11 +54,11 @@ export class RoutineService {
     );
   }
 
-  // ✅ Calcular resumen directamente en frontend
+  // ✅ Resumen rápido de rutinas
   getRoutineSummary(): Observable<any> {
     return this.getUserRoutines().pipe(
       map((res: any) => {
-        if (!res.success) {
+        if (!res.success || !res.routines) {
           return {
             totalRoutines: 0,
             totalExercises: 0,
@@ -79,13 +101,4 @@ export class RoutineService {
       })
     );
   }
-
-
-  deleteRoutine(id: string) {
-  const token = localStorage.getItem('token');
-  const headers = { Authorization: `Bearer ${token}` };
-  return this.http.delete(`${this.URL_API}/${id}`, { headers });
-}
-
-
 }

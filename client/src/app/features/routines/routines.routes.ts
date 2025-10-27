@@ -2,6 +2,7 @@ import { Routes } from "@angular/router";
 
 import { Routines } from "./pages/routines/routines";
 import { Routine } from "./pages/routine/routine"
+import { ManageRoutine } from "./pages/manageRoutine/manageRoutine";
 
 export const routinesRoutes: Routes = [
     {
@@ -9,5 +10,8 @@ export const routinesRoutes: Routes = [
     },
     {
         path: 'me', component: Routine
+    },
+    {
+        path: 'manage', component: ManageRoutine
     }
 ];

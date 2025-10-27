@@ -1,0 +1,210 @@
+<section class="manage-container">
+  <header class="header">
+    <h2><i class="fa-solid fa-dumbbell"></i> Crear / Editar Rutina</h2>
+
+    <div class="po-row">
+      <div class="progressive-toggle" (click)="toggleProgressiveOverload()">
+        <div class="switch" [class.active]="routine.progressiveOverload.enabled">
+            <div class="indicator" *ngIf="routine.progressiveOverload.enabled">
+            <i class="fa-solid fa-check"></i>
+            </div>
+        </div>
+        <span class="label">Progresión activa</span>
+        </div>
+
+
+      <div class="po-grid" *ngIf="routine.progressiveOverload.enabled">
+        <label>
+          Cada (semanas)
+          <input type="number" min="1" [(ngModel)]="routine.progressiveOverload.increaseEveryWeeks" (ngModelChange)="autosave()">
+        </label>
+        <label>
+          Incremento (%)
+          <input type="number" step="0.1" [(ngModel)]="routine.progressiveOverload.percentageIncrease" (ngModelChange)="autosave()">
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <div class="form-group">
+    <label>Nombre de la rutina</label>
+    <input type="text" [(ngModel)]="routine.name" (ngModelChange)="autosave()" placeholder="Ej. Push Pull Legs Avanzada">
+  </div>
+
+  <!-- Añadir día -->
+  <section class="card">
+    <h3>Días</h3>
+    <div class="row">
+      <select #dayName>
+        <option value="" selected disabled>Selecciona un día</option>
+        <option *ngFor="let d of dayOptions" [value]="d">{{ d }}</option>
+      </select>
+      <select #dayType>
+        <option value="training">Entreno</option>
+        <option value="active_rest">Descanso Activo</option>
+        <option value="rest">Descanso</option>
+      </select>
+      <button class="btn btn-green" (click)="addDayFromUI(dayName, dayType)">
+  <i class="fa-solid fa-plus"></i> Agregar día
+</button>
+
+    </div>
+  </section>
+
+  <!-- Lista de días -->
+  <section class="days">
+    <div class="day-card" *ngFor="let day of routine.days; let di = index">
+      <div class="day-head" (click)="toggleDay(di)">
+        <div class="left">
+          <span class="badge" [ngClass]="day.type">{{ getTypeLabel(day.type) }}</span>
+          <h4>{{ day.dayName }}</h4>
+        </div>
+        <div class="right">
+          <button class="btn btn-ghost" (click)="duplicateDay(di); $event.stopPropagation()">
+            <i class="fa-regular fa-copy"></i> Duplicar
+          </button>
+          <button class="btn btn-danger" (click)="removeDay(di); $event.stopPropagation()">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+          <i class="fa-solid" [ngClass]="openDayIndex===di ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+        </div>
+      </div>
+
+      <div class="day-body" *ngIf="openDayIndex===di">
+        <!-- Descanso Activo: actividades -->
+        <div *ngIf="day.type==='active_rest'" class="activities">
+          <p class="hint">Día de <strong>Descanso Activo</strong> — agrega actividades suaves (opcional).</p>
+          <div class="row" *ngFor="let a of (day.activities || []); let ai = index">
+            <input type="text" [(ngModel)]="a.name" (ngModelChange)="autosave()" placeholder="Caminata, estiramientos...">
+            <input type="number" min="5" [(ngModel)]="a.duration" (ngModelChange)="autosave()" placeholder="Min">
+            <select [(ngModel)]="a.intensity" (ngModelChange)="autosave()">
+              <option *ngFor="let it of intensityOptions" [value]="it">{{ it }}</option>
+            </select>
+            <button class="btn btn-danger" (click)="day.activities?.splice(ai,1); autosave()">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <button class="btn btn-ghost" (click)="(day.activities = day.activities || []).push({name:'',duration:20,intensity:'low'}); autosave()">
+            <i class="fa-solid fa-plus"></i> Agregar actividad
+          </button>
+        </div>
+
+        <!-- Entreno -->
+        <div *ngIf="day.type==='training'">
+          <!-- Alta de grupo -->
+          <div class="row">
+            <input #groupName type="text" placeholder="Nombre del grupo (Pecho, Espalda, Piernas...)">
+            <button class="btn btn-green" (click)="addGroup(di, groupName.value); groupName.value=''">
+              <i class="fa-solid fa-plus"></i> Agregar grupo
+            </button>
+          </div>
+
+          <!-- Grupos -->
+          <div class="group-card" *ngFor="let group of day.muscleGroups; let gi=index">
+            <div class="group-head" (click)="toggleGroup(di, gi)">
+              <h5><i class="fa-solid fa-layer-group"></i> {{ group.name }}</h5>
+              <div class="actions">
+                <button class="btn btn-danger" (click)="removeGroup(di, gi); $event.stopPropagation()">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+                <i class="fa-solid" [ngClass]="openGroup[key(di,gi)] ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+              </div>
+            </div>
+
+            <div class="group-body" *ngIf="openGroup[key(di,gi)]">
+              <!-- Alta de ejercicio -->
+              <div class="row">
+                <input #exName type="text" placeholder="Nombre del ejercicio">
+                <input #exDesc type="text" placeholder="Descripción (opcional)">
+                <input #exNotes type="text" placeholder="Notas (opcional)">
+                <button class="btn btn-green" (click)="addExercise(di, gi, exName.value, exDesc.value, exNotes.value); exName.value=''; exDesc.value=''; exNotes.value=''">
+                  <i class="fa-solid fa-plus"></i> Agregar ejercicio
+                </button>
+              </div>
+
+              <!-- Ejercicios -->
+              <div class="exercise-card" *ngFor="let ex of group.exercises; let ei=index">
+                <div class="exercise-head">
+                  <div>
+                    <h6>{{ ex.name }}</h6>
+                    <p class="muted" *ngIf="ex.description">{{ ex.description }}</p>
+                    <p class="muted note" *ngIf="ex.notes">💬 {{ ex.notes }}</p>
+                  </div>
+                  <button class="btn btn-danger" (click)="removeExercise(di, gi, ei)">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+
+                <!-- Alta rápida de serie -->
+                <div class="row compact">
+                  <input #reps type="number" min="1" placeholder="Reps">
+                  <input #w type="number" min="0" placeholder="Peso (kg)">
+                  <input #rest type="number" min="0" placeholder="Descanso (s)">
+                  <input #rir type="number" min="0" placeholder="RIR">
+                  <button class="btn btn-green" (click)="addSeries(di, gi, ei, +reps.value, w.valueAsNumber, rest.valueAsNumber, rir.valueAsNumber); reps.value=''; w.value=''; rest.value=''; rir.value=''">
+                    <i class="fa-solid fa-plus"></i> Agregar serie
+                  </button>
+                  <button class="btn btn-ghost" (click)="copyLastSeries(di, gi, ei)">
+                    <i class="fa-regular fa-clone"></i> Copiar última
+                  </button>
+                </div>
+
+                <!-- Lista de series -->
+               <div class="series-list" *ngIf="ex.series.length">
+                    <div class="series-row" *ngFor="let s of ex.series; let si=index">
+                        <!-- MODO VISTA -->
+                        <ng-container *ngIf="editingSeries !== s; else editMode">
+                        <span class="sn">Serie {{ s.number }}</span>
+                        <span>{{ s.repetitions }} reps</span>
+                        <span *ngIf="s.weight !== undefined">{{ s.weight }} kg</span>
+                        <span *ngIf="s.restTime !== undefined">{{ s.restTime }}s descanso</span>
+                        <span *ngIf="s.rir !== undefined">RIR {{ s.rir }}</span>
+
+                        <div class="series-actions">
+                            <button class="btn btn-ghost small" (click)="startEditSeries(s)">
+                            <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button class="btn btn-danger small" (click)="removeSeries(di, gi, ei, si)">
+                            <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                        </ng-container>
+
+                        <!-- MODO EDICIÓN -->
+                        <ng-template #editMode>
+                        <input type="number" [(ngModel)]="s.repetitions" placeholder="Reps">
+                        <input type="number" [(ngModel)]="s.weight" placeholder="Peso (kg)">
+                        <input type="number" [(ngModel)]="s.restTime" placeholder="Descanso (s)">
+                        <input type="number" [(ngModel)]="s.rir" placeholder="RIR">
+
+                        <div class="series-actions">
+                            <button class="btn btn-green small" (click)="saveSeriesEdit()">
+                            <i class="fa-solid fa-check"></i>
+                            </button>
+                            <button class="btn btn-ghost small" (click)="cancelSeriesEdit()">
+                            <i class="fa-solid fa-ban"></i>
+                            </button>
+                        </div>
+                        </ng-template>
+                    </div>
+                    </div>
+              </div> <!-- /exercise-card -->
+            </div> <!-- /group-body -->
+          </div> <!-- /group-card -->
+        </div> <!-- /training -->
+      </div> <!-- /day-body -->
+    </div>
+  </section>
+
+  <footer class="footer">
+    <button class="btn btn-save" [disabled]="saving" (click)="saveRoutine()">
+      <i class="fa-solid fa-floppy-disk"></i> {{ saving ? 'Guardando...' : 'Guardar Rutina' }}
+    </button>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast" *ngIf="toast.show" [ngClass]="toast.type">
+    <i class="fa-solid" [ngClass]="toast.type==='success' ? 'fa-check-circle' : 'fa-circle-exclamation'"></i>
+    {{ toast.msg }}
+  </div>
+</section>
