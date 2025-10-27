@@ -101,4 +101,11 @@ export class RoutineService {
       })
     );
   }
+
+  getRoutineById(id: string): Observable<any> {
+    const token = localStorage.getItem('token');
+    const headers = { Authorization: `Bearer ${token}` };
+
+    return this.http.get(`${this.URL_API}/${id}`, { headers });
+  }
 }

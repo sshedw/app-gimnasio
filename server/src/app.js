@@ -20,7 +20,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/profile', userRoutes);
 app.use('/api/routine', routineRoutes);
 app.use('/api/progress', progressRoutes);
-app.use('/analytics', analyticsRouters);
+app.use('/api/analytics', analyticsRouters);
 
 
 

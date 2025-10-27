@@ -1,3 +1,4 @@
+/* --------- CONTENEDOR GENERAL --------- */
 .routines-container {
   display: flex;
   flex-direction: column;
@@ -8,6 +9,7 @@
   background: transparent;
 }
 
+/* --------- CABECERA --------- */
 .header {
   display: flex;
   justify-content: space-between;
@@ -38,6 +40,7 @@
   transform: scale(1.05);
 }
 
+/* --------- GRID DE RUTINAS --------- */
 .routines-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -46,6 +49,7 @@
   max-width: 1200px;
 }
 
+/* --------- TARJETAS --------- */
 .routine-card {
   backdrop-filter: blur(10px);
   background: rgba(255, 255, 255, 0.05);
@@ -59,6 +63,7 @@
   box-shadow: 0 0 25px rgba(0, 255, 100, 0.3);
 }
 
+/* --------- CABECERA DE TARJETA --------- */
 .card-header {
   display: flex;
   align-items: center;
@@ -70,12 +75,12 @@
   font-weight: 600;
   color: #fff;
 }
-
 .icon {
   color: #00ff9d;
   font-size: 1.4rem;
 }
 
+/* --------- CUERPO DE TARJETA --------- */
 .card-body p {
   margin: 0.3rem 0;
   font-size: 0.95rem;
@@ -89,41 +94,77 @@
   font-size: 0.9rem;
 }
 
+/* --------- FOOTER DE TARJETA --------- */
 .card-footer {
   display: flex;
-  justify-content: space-between;
-  margin-top: 1rem;
+  justify-content: center;
+  align-items: center;
+  margin-top: 1.2rem;
+  gap: 0.8rem;
+  flex-wrap: wrap;
 }
-.btn-manage {
-  background: rgba(0, 255, 157, 0.2);
-  color: #00ff9d;
+
+.btn-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+}
+
+/* --------- ESTILO BASE BOTONES --------- */
+.btn-manage,
+.btn-analytics,
+.btn-delete {
   border: none;
-  border-radius: 0.5rem;
-  padding: 0.5rem 1.2rem;
+  border-radius: 0.6rem;
+  padding: 0.6rem 1.4rem;
   cursor: pointer;
   transition: all 0.2s ease;
-  font-weight: 500;
+  font-weight: 600;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* --- Estadística --- */
+.btn-manage {
+  background: rgba(0, 255, 157, 0.25);
+  color: #00ff9d;
 }
 .btn-manage:hover {
   background: rgba(0, 255, 157, 0.4);
-  transform: scale(1.05);
+  transform: translateY(-2px);
 }
 
+/* --- Analítica --- */
+.btn-analytics {
+  background: rgba(0, 170, 255, 0.25);
+  color: #00aaff;
+}
+.btn-analytics:hover {
+  background: rgba(0, 170, 255, 0.45);
+  transform: translateY(-2px);
+}
+
+/* --- Eliminar --- */
 .btn-delete {
-  background: rgba(255, 0, 0, 0.2);
+  background: rgba(255, 0, 0, 0.25);
   color: #ff4d4d;
-  border: none;
-  border-radius: 0.5rem;
-  padding: 0.5rem 1.2rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  font-weight: 500;
 }
 .btn-delete:hover {
-  background: rgba(255, 0, 0, 0.4);
-  transform: scale(1.05);
+  background: rgba(255, 0, 0, 0.45);
+  transform: translateY(-2px);
 }
 
+/* --- Íconos --- */
+.btn-manage i,
+.btn-analytics i,
+.btn-delete i {
+  font-size: 0.9rem;
+}
+
+/* --------- MENSAJE SIN RUTINAS --------- */
 .no-routines {
   text-align: center;
   margin-top: 3rem;
@@ -211,6 +252,7 @@
   color: #fff;
 }
 
+/* Animaciones Modal */
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -239,7 +281,6 @@
   animation: toastSlide 0.4s ease, toastFadeOut 0.4s ease 3s forwards;
 }
 
-/* Colores */
 .toast.success {
   border-left-color: #00ff9d;
 }
@@ -256,21 +297,29 @@
   color: #ff6f6f;
 }
 
-/* Animaciones */
+/* Animaciones Toast */
 @keyframes toastSlide {
-  from {
-    transform: translateX(100%);
-    opacity: 0;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes toastFadeOut {
+  to { opacity: 0; transform: translateX(120%); }
 }
 
-@keyframes toastFadeOut {
-  to {
-    opacity: 0;
-    transform: translateX(120%);
+/* --------- RESPONSIVE --------- */
+@media (max-width: 600px) {
+  .card-footer {
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .btn-group {
+    flex-direction: column;
+  }
+
+  .btn-manage,
+  .btn-analytics,
+  .btn-delete {
+    width: 100%;
   }
 }

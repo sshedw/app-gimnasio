@@ -90,7 +90,7 @@ export class Routines implements OnInit {
   }
 
   createRoutine() {
-    this.router.navigate(['/routine/create']);
+    this.router.navigate(['/routines/create']);
   }
 
   // 🟩 Método para mostrar el toast
@@ -100,4 +100,10 @@ export class Routines implements OnInit {
     this.showToast = true;
     setTimeout(() => (this.showToast = false), 3500); // desaparece en 3.5s
   }
+
+  viewAnalytics(routine: any) {
+  this.routineState.setRoutine(routine);
+  this.router.navigate(['/analytics']);
+}
+
 }

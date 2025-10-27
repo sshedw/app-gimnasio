@@ -36,6 +36,10 @@ export class Routine implements OnInit {
       return 'Desconocido';
   }
 }
+goToManage() {
+  this.routineState.setRoutine(this.routine);
+  this.router.navigate(['/routines/manage']);
+}
 
 
 }

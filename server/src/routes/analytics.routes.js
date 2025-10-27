@@ -1,9 +1,10 @@
-import { Router } from 'express';
+import express from 'express';
 import AnalyticsController from '../controllers/analytics.controller.js';
-import { verifyAuth } from '../middlewares/auth.middleware.js';
+import { verifyAuth} from '../middlewares/auth.middleware.js';
 
-const router = Router();
+const router = express.Router();
 
-router.get('/:routineId/full', verifyAuth, AnalyticsController.getRoutineFullAnalytics);
+// 📊 Obtener analíticas completas de una rutina
+router.get('/:routineId', verifyAuth , AnalyticsController.getRoutineFullAnalytics);
 
 export default router;

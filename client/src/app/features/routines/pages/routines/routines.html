@@ -27,15 +27,22 @@
         <p><i class="fa-solid fa-rotate"></i> Última actualización: {{ routine.updatedAt | date: 'dd/MM/yyyy' }}</p>
         <p><i class="fa-regular fa-clock"></i> Días activos: {{ routine.days?.length || 0 }}</p>
       </div>
-
       <div class="card-footer">
-        <button class="btn-manage" (click)="manageRoutine(routine)">
-          Estadistica <i class="fa-solid fa-arrow-right"></i>
-        </button>
-        <button class="btn-delete" (click)="openDeleteModal(routine)">
-          <i class="fa-solid fa-trash"></i> Eliminar
-        </button>
-      </div>
+  <div class="btn-group">
+    <button class="btn-manage" (click)="manageRoutine(routine)">
+      Datos <i class="fa-solid fa-arrow-right"></i>
+    </button>
+    <button class="btn-analytics" (click)="viewAnalytics(routine)">
+      Analítica <i class="fa-solid fa-chart-line"></i>
+    </button>
+  </div>
+
+  <button class="btn-delete" (click)="openDeleteModal(routine)">
+    <i class="fa-solid fa-trash"></i>
+  </button>
+</div>
+
+      
     </div>
   </div>
 
@@ -76,4 +83,3 @@
   ></i>
   {{ toastMessage }}
 </div>
-

@@ -2,20 +2,18 @@ import mongoose from 'mongoose';
 import Progress from '../models/Progress.js';
 
 class AnalyticsService {
-
-  // 📊 Obtener analíticas completas de una rutina específica
+  /**
+   * 📊 Obtener estadísticas completas de una rutina específica para un usuario
+   * Devuelve datos listos para análisis de progreso, gráficos, promedios y cargas totales.
+   */
   async getRoutineFullAnalytics(userId, routineId) {
-    // Validar IDs
     if (!mongoose.Types.ObjectId.isValid(userId)) throw new Error('ID de usuario inválido.');
     if (!mongoose.Types.ObjectId.isValid(routineId)) throw new Error('ID de rutina inválido.');
 
-    // Buscar todos los progresos del usuario en esa rutina
+    // Buscar todos los progresos del usuario en esa rutina (ordenados por fecha ascendente)
     const progresses = await Progress.find({ user: userId, routine: routineId }).sort({ date: 1 });
-    if (!progresses || progresses.length === 0) {
-      return { message: 'No hay progresos registrados para esta rutina.' };
-    }
+    if (!progresses.length) return { message: 'No hay progresos registrados para esta rutina.' };
 
-    // Array donde se almacenarán los resultados finales por fecha
     const result = [];
 
     for (const progress of progresses) {
@@ -25,67 +23,77 @@ class AnalyticsService {
       let totalReps = 0;
       let totalActivityDuration = 0;
 
-      // Procesar cada día del progreso
-      const days = progress.days.map(day => {
+      const days = (progress.days || []).map(day => {
         let dayTotalExercises = 0;
         let dayTotalSeries = 0;
         let dayTotalWeight = 0;
         let dayTotalReps = 0;
         let dayTotalActivityDuration = 0;
 
-        // 🏋️ Procesar los grupos musculares
+        // 🏋️ Procesar grupos musculares
         const muscleGroups = (day.muscleGroups || []).map(group => {
-          let groupTotalWeight = 0;
-          let groupTotalReps = 0;
-          let groupTotalSeries = 0;
+          let groupWeight = 0;
+          let groupReps = 0;
+          let groupSeries = 0;
 
           const exercises = (group.exercises || []).map(ex => {
-            let exerciseTotalWeight = 0;
-            let exerciseTotalReps = 0;
+            let exerciseWeight = 0;
+            let exerciseReps = 0;
 
-            // Calcular estadísticas por serie
-            const series = (ex.series || []).map(s => {
+            const series = (ex.series || []).map((s, idx) => {
               const weight = s.weight || 0;
               const reps = s.repetitions || 0;
-              exerciseTotalWeight += weight;
-              exerciseTotalReps += reps;
-              return s.toObject ? s.toObject() : s;
+              exerciseWeight += weight * reps; // Peso total movido (mejor métrica)
+              exerciseReps += reps;
+
+              return {
+                number: s.number ?? idx + 1,
+                repetitions: reps,
+                weight,
+                restTime: s.restTime || 0,
+                rir: s.rir || null
+              };
             });
 
-            groupTotalWeight += exerciseTotalWeight;
-            groupTotalReps += exerciseTotalReps;
-            groupTotalSeries += series.length;
-            dayTotalExercises += 1;
+            groupWeight += exerciseWeight;
+            groupReps += exerciseReps;
+            groupSeries += series.length;
+            dayTotalExercises++;
 
             return {
               name: ex.name,
-              totalWeight: exerciseTotalWeight,
-              totalReps: exerciseTotalReps,
+              totalWeight: exerciseWeight,
+              totalReps: exerciseReps,
               series
             };
           });
 
-          // Sumar al día
-          dayTotalWeight += groupTotalWeight;
-          dayTotalReps += groupTotalReps;
-          dayTotalSeries += groupTotalSeries;
+          // Sumar totales del grupo al día
+          dayTotalWeight += groupWeight;
+          dayTotalReps += groupReps;
+          dayTotalSeries += groupSeries;
 
           return {
             name: group.name,
-            totalWeight: groupTotalWeight,
-            totalReps: groupTotalReps,
-            totalSeries: groupTotalSeries,
+            totalWeight: groupWeight,
+            totalReps: groupReps,
+            totalSeries: groupSeries,
             exercises
           };
         });
 
         // 🧘 Procesar actividades (descanso activo)
-        const activities = (day.activities || []).map(act => {
-          dayTotalActivityDuration += act.duration || 0;
-          return act.toObject ? act.toObject() : act;
+        const activities = (day.activities || []).map(a => {
+          const duration = a.duration || 0;
+          dayTotalActivityDuration += duration;
+          return {
+            name: a.name,
+            duration,
+            intensity: a.intensity || 'medium'
+          };
         });
 
-        // Acumular totales globales
+        // 📈 Acumular totales globales
         totalExercises += dayTotalExercises;
         totalSeries += dayTotalSeries;
         totalWeight += dayTotalWeight;
@@ -94,6 +102,7 @@ class AnalyticsService {
 
         return {
           dayName: day.dayName,
+          type: day.type,
           totalExercises: dayTotalExercises,
           totalSeries: dayTotalSeries,
           totalWeight: dayTotalWeight,
@@ -104,8 +113,8 @@ class AnalyticsService {
         };
       });
 
-      const avgWeightPerExercise = totalExercises > 0 ? totalWeight / totalExercises : 0;
-      const avgRepsPerExercise = totalExercises > 0 ? totalReps / totalExercises : 0;
+      const avgWeightPerExercise = totalExercises > 0 ? +(totalWeight / totalExercises).toFixed(2) : 0;
+      const avgRepsPerExercise = totalExercises > 0 ? +(totalReps / totalExercises).toFixed(2) : 0;
 
       result.push({
         date: progress.date,
@@ -120,7 +129,17 @@ class AnalyticsService {
       });
     }
 
-    return result;
+    // 📉 Resumen global adicional (último punto del gráfico, por ejemplo)
+    const summary = {
+      totalSessions: result.length,
+      totalWeightMoved: result.reduce((a, b) => a + b.totalWeight, 0),
+      totalRepsDone: result.reduce((a, b) => a + b.totalReps, 0),
+      avgWeightTrend: result.map(r => r.avgWeightPerExercise),
+      avgRepsTrend: result.map(r => r.avgRepsPerExercise),
+      dates: result.map(r => r.date)
+    };
+
+    return { progressHistory: result, summary };
   }
 }
 
