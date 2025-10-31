@@ -1,49 +1,72 @@
 import AnalyticsService from '../services/analytics.services.js';
+import Progress from '../models/Progress.js';
+import mongoose from 'mongoose';
 
 class AnalyticsController {
 
-  // 📊 Obtener las analíticas completas de una rutina
+  // 📊 Analítica general (todas las rutinas del usuario)
+  async getUserFullAnalytics(req, res) {
+    try {
+      const userId = req.user._id;
+
+      const progresses = await Progress.find({ user: userId }).sort({ date: 1 });
+      if (!progresses.length) {
+        return res.status(200).json({
+          success: true,
+          message: 'No hay progresos registrados aún.',
+          analytics: { progressHistory: [], summary: {} }
+        });
+      }
+
+      // 🔁 Agrupar por rutina para calcular estadísticas totales
+      const analytics = await AnalyticsService.getUserFullAnalytics(userId);
+
+      res.status(200).json({
+        success: true,
+        message: 'Analíticas generales obtenidas correctamente.',
+        analytics
+      });
+    } catch (error) {
+      res.status(400).json({
+        success: false,
+        message: error.message || 'Error al obtener analíticas generales.'
+      });
+    }
+  }
+
+  // 📈 Analítica de una rutina específica
   async getRoutineFullAnalytics(req, res) {
     try {
-      // Verificar autenticación del usuario
-      if (!req.user || !req.user._id) {
-        return res.status(401).json({
-          success: false,
-          message: 'Usuario no autenticado.'
-        });
-      }
+      const userId = req.user._id;
+      const { routineId } = req.params;
 
-      // Validar que venga el ID de la rutina
-      if (!req.params.routineId) {
+      if (!mongoose.Types.ObjectId.isValid(routineId)) {
         return res.status(400).json({
           success: false,
-          message: 'El ID de la rutina es obligatorio.'
+          message: 'ID de rutina inválido.'
         });
       }
 
-      // Obtener datos analíticos
-      const analytics = await AnalyticsService.getRoutineFullAnalytics(req.user._id, req.params.routineId);
+      const analytics = await AnalyticsService.getRoutineFullAnalytics(userId, routineId);
 
-      // Si no hay datos registrados
-      if (!analytics || (analytics.message && analytics.message.includes('No hay progresos'))) {
+      if (!analytics || !analytics.progressHistory?.length) {
         return res.status(200).json({
           success: true,
           message: 'No hay progresos registrados para esta rutina.',
-          analytics: []
+          analytics: { progressHistory: [], summary: {} }
         });
       }
 
-      // Retornar estadísticas
-      return res.status(200).json({
+      res.status(200).json({
         success: true,
-        message: 'Analíticas obtenidas correctamente.',
+        message: 'Analíticas de la rutina obtenidas correctamente.',
         analytics
       });
 
     } catch (error) {
-      return res.status(400).json({
+      res.status(400).json({
         success: false,
-        message: error.message || 'Error al obtener las analíticas.'
+        message: error.message || 'Error al obtener analíticas por rutina.'
       });
     }
   }

@@ -101,9 +101,8 @@ export class Routines implements OnInit {
     setTimeout(() => (this.showToast = false), 3500); // desaparece en 3.5s
   }
 
-  viewAnalytics(routine: any) {
-  this.routineState.setRoutine(routine);
-  this.router.navigate(['/analytics']);
-}
+  openAnalytics(routine: any){
+    this.router.navigate(['/analytics', routine._id])
+  }
 
 }

@@ -42,13 +42,6 @@ export const routes: Routes = [
         loadChildren: () => 
             import('./features/progress/progress.routes').then(m=> m.progressRoutes)
     },
-    //Analytics
-    {
-        path: 'analytics',
-        canMatch: [authGuard],
-        loadChildren: () => 
-            import('./features/analytics/analytics.routes').then(m => m.routinesRoutes)
-    },
     // Ruta comodín
     { path: '**', redirectTo: '' }
 ];
