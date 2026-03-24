@@ -85,9 +85,6 @@ export class createRoutine implements OnInit {
     }
   }
 
-  // =====================
-  // 🧠 HELPERS
-  // =====================
   autosave() {
     localStorage.setItem('routine_draft', JSON.stringify(this.routine));
   }
@@ -107,9 +104,6 @@ export class createRoutine implements OnInit {
     return `${di}-${gi}`;
   }
 
-  // =====================
-  // 📅 DAYS
-  // =====================
   addDay(dayName: string, type: Day['type']) {
     if (!dayName) return this.showToast('error','Selecciona un día');
 
@@ -146,9 +140,6 @@ export class createRoutine implements OnInit {
     this.autosave();
   }
 
-  // =====================
-  // 🧠 SMART INPUT
-  // =====================
   parseExerciseInput(input: string) {
     const lower = input.toLowerCase();
 
@@ -277,9 +268,6 @@ export class createRoutine implements OnInit {
     this.showToast('success','Ejercicio añadido 🚀');
   }
 
-  // =====================
-  // ✏️ SERIES
-  // =====================
   addSeries(di:number, gi:number, ei:number, reps:number, weight?:number, rest?:number, rir?:number) {
     if (!reps) return;
 
@@ -317,9 +305,6 @@ export class createRoutine implements OnInit {
   saveSeriesEdit() { this.editingSeries = null; this.autosave(); }
   cancelSeriesEdit() { this.editingSeries = null; }
 
-  // =====================
-  // 💾 SAVE
-  // =====================
   validateRoutine(): string | null {
     if (!this.routine.name.trim()) return 'Ponle nombre';
     if (!this.routine.days.length) return 'Agrega días';
@@ -346,9 +331,6 @@ export class createRoutine implements OnInit {
     });
   }
 
-  // =====================
-  // ⚙️ TOGGLE
-  // =====================
   toggleProgressiveOverload() {
     this.routine.progressiveOverload.enabled =
       !this.routine.progressiveOverload.enabled;
